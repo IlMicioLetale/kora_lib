@@ -45,3 +45,21 @@ Config.guard = {
 
 Violations are written to the console log and to `logs/guard.log` in kora_lib.
 Discord reporting is opt-in through `discordWebhook`.
+
+## Default rate limit
+
+`Kora.events.register` and `Kora.callback.register` limit every registration
+that does not pass its own `rateLimit` to 120 requests per 10 seconds per
+player. Excess requests are dropped and counted as violations.
+
+```lua
+Config.guard.defaultRateLimit = {
+    max = 120,
+    window = 10000,
+    exempt = {},                       -- exact names that stay unlimited
+    exemptPrefixes = { 'kora_phone:' }, -- name prefixes that stay unlimited
+}
+```
+
+Pass `rateLimit = false` when registering to opt a single handler out, or set
+`Config.guard.defaultRateLimit = false` to turn the default off server-wide.
