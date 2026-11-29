@@ -8,10 +8,11 @@ local compat = Kora.compat
 ---@param exportName string
 ---@param func function|table Callable function or FiveM funcref.
 function compat.provideExport(providedResource, exportName, func)
-    assert(type(providedResource) == 'string' and providedResource ~= '',
-        'Kora.compat.provideExport requires a resource name.')
-    assert(type(exportName) == 'string' and exportName ~= '',
-        'Kora.compat.provideExport requires an export name.')
+    assert(
+        type(providedResource) == 'string' and providedResource ~= '',
+        'Kora.compat.provideExport requires a resource name.'
+    )
+    assert(type(exportName) == 'string' and exportName ~= '', 'Kora.compat.provideExport requires an export name.')
     assert(compat.isCallable(func), 'Kora.compat.provideExport requires a callable value.')
 
     AddEventHandler(('__cfx_export_%s_%s'):format(providedResource, exportName), function(setCallback)
