@@ -60,10 +60,10 @@ local function checkManifest(resource, installedVersion, remoteManifestUrl, patc
     end, 'GET')
 end
 
---- Checks the invoking resource's manifest version against the latest GitHub Release of its repository.
---- When the repository has no release (or GitHub cannot be reached for it), falls back to the raw
---- fxmanifest.lua. When out of date, prints a link to the release page or the patch-notes page.
----@param remoteManifestUrl string Raw URL for the latest fxmanifest.lua (fallback and repository lookup).
+--- Checks the invoking resource's manifest version against the version in the raw `main` fxmanifest.lua.
+--- Only raw.githubusercontent.com is read (no GitHub API call, so no API rate limit). When out of date,
+--- prints a link to the patch-notes page.
+---@param remoteManifestUrl string Raw URL for the latest fxmanifest.lua.
 ---@param patchNotesUrl string Raw URL for a Markdown patch-notes file.
 ---@return boolean started Whether the asynchronous version request was started.
 function Kora.versioncheck.check(remoteManifestUrl, patchNotesUrl)
@@ -82,25 +82,7 @@ function Kora.versioncheck.check(remoteManifestUrl, patchNotesUrl)
         return false
     end
 
-    local owner, repository = remoteManifestUrl:match('^https://raw%.githubusercontent%.com/([^/]+)/([^/]+)/')
-    if not owner then
-        checkManifest(resource, installedVersion, remoteManifestUrl, patchNotesUrl)
-        return true
-    end
-
-    PerformHttpRequest(('https://api.github.com/repos/%s/%s/releases/latest'):format(owner, repository),
-        function(statusCode, body)
-            local release = statusCode == 200 and type(body) == 'string' and json.decode(body) or nil
-            local latestVersion = type(release) == 'table' and normalizeVersion(release.tag_name) or nil
-
-            if not latestVersion then
-                checkManifest(resource, installedVersion, remoteManifestUrl, patchNotesUrl)
-                return
-            end
-
-            printOutdated(resource, installedVersion, latestVersion,
-                type(release.html_url) == 'string' and release.html_url or toGitHubPageUrl(patchNotesUrl))
-        end, 'GET', '', { ['User-Agent'] = 'kora_lib', Accept = 'application/vnd.github+json' })
+    checkManifest(resource, installedVersion, remoteManifestUrl, patchNotesUrl)
 
     return true
 end

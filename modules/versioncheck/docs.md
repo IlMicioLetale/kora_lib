@@ -1,6 +1,6 @@
 # Version check module
 
-Compares the version in the calling resource's fxmanifest.lua with the latest GitHub Release of the repository named in the raw URL. When the repository has no release yet, it falls back to the version declared in the raw GitHub fxmanifest.lua. If versions differ, it prints a link to the release page (or the patch-notes file's GitHub page on the fallback path) instead of printing patch-note details.
+Compares the version in the calling resource's fxmanifest.lua with the version declared in the raw `main` fxmanifest.lua on raw.githubusercontent.com. No GitHub API call is made, so the anonymous API rate limit does not apply. With release-please the `main` manifest version only changes when a release PR is merged, so it equals the latest release. If versions differ, it prints a link to the patch-notes file's GitHub page.
 
 ## API
 
