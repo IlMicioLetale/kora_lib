@@ -490,6 +490,24 @@ harness.test("onRadialmenuOpen and onRadialmenuClose fire around the wheel", fun
     net.eventHandlers["qb-radialmenu:client:onRadialmenuClose"] = nil
 end)
 
+harness.test("a failing wheel await still resets isOpen so the wheel can open again", function()
+    local id = AddOption({ title = "Fragile" })
+    local realOpen = Kora.nui.openRadialMenu
+    local closes = 0
+    net.eventHandlers["qb-radialmenu:client:onRadialmenuClose"] = { function() closes = closes + 1 end }
+    Kora.nui.openRadialMenu = function() error("nui exploded") end
+    local ok = pcall(openRadial)
+    harness.assertTrue(ok, "the failure must be contained")
+    harness.assertEqual(closes, 1, "the close event still fires")
+    Kora.nui.openRadialMenu = realOpen
+    sentItems = nil
+    nextRadialResult = { cancelled = true }
+    openRadial()
+    harness.assertTrue(sentItems ~= nil, "the wheel opens again after the failure")
+    RemoveOption(id)
+    net.eventHandlers["qb-radialmenu:client:onRadialmenuClose"] = nil
+end)
+
 harness.test("changeSeat is refused while HasHarness is true", function()
     local seated = 0
     _G.SetPedIntoVehicle = function() seated = seated + 1 end

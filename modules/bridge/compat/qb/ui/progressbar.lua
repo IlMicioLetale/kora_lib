@@ -1,3 +1,4 @@
+-- inv_busy is only read by client scripts (kora_inventory, kora_utils), so it is never replicated.
 local active, manuallyBusy
 local isCallable = Kora.compat.isCallable
 local controls = {
@@ -11,7 +12,7 @@ local function release(session)
     if session.released then return end
     session.released = true
     for _, lease in ipairs(session.leases) do Kora.compat.releaseControlLease(lease, session.owner) end
-    LocalPlayer.state:set('inv_busy', session.previousBusy == true, true)
+    LocalPlayer.state:set('inv_busy', session.previousBusy == true, false)
     if active == session then active = nil end
 end
 
@@ -51,7 +52,7 @@ local function start(action, onStart, onTick, onFinish, owner)
     local session = { owner = owner or invoker, leases = {},
         previousBusy = LocalPlayer.state.inv_busy }
     active = session
-    LocalPlayer.state:set('inv_busy', true, true)
+    LocalPlayer.state:set('inv_busy', true, false)
     CreateThread(function()
         if session.stopped or session.released or active ~= session then return end
         if session.cancelRequested then

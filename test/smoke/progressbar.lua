@@ -860,7 +860,11 @@ Kora.compat.provideExport = function(identity, name, callback)
     legacyExports[name] = callback
 end
 LocalPlayer = { state = { inv_busy = false } }
-function LocalPlayer.state:set(key, value) self[key] = value end
+local busyReplicated = {}
+function LocalPlayer.state:set(key, value, replicated)
+    self[key] = value
+    if key == 'inv_busy' then busyReplicated[#busyReplicated + 1] = replicated end
+end
 dofile(repoRoot .. 'modules/bridge/compat/qb/ui/progressbar.lua')
 
 harness.test('legacy progress exports preserve callbacks, busy rejection and sequential bars', function()
@@ -1002,6 +1006,17 @@ harness.test('cancelling a queued legacy bar settles without starting it', funct
     harness.assertFalse(LocalPlayer.state.inv_busy)
     harness.assertEqual(#createdObjects, 0)
     harness.assertTrue(next(disabledControls) == nil, 'cancelled queued actions never acquire controls')
+end)
+
+harness.test('legacy progress exports never replicate inv_busy (only client scripts read it)', function()
+    reset()
+    for i = #busyReplicated, 1, -1 do busyReplicated[i] = nil end
+    legacyExports.Progress({ label = 'Local only', duration = 5000 }, function() end)
+    mockHandle.fire('progressbar:client:cancel')
+    mockHandle.step()
+    harness.assertTrue(#busyReplicated >= 2, 'start and release both write inv_busy')
+    for _, replicated in ipairs(busyReplicated) do harness.assertEqual(replicated, false) end
+    harness.assertFalse(legacyExports.isDoingSomething())
 end)
 
 harness.report("progressbar")
