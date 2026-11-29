@@ -88,3 +88,18 @@ exports("bridge_hasKeys", Kora.bridge.hasKeys)
 Only configured provider folders are loaded. A missing file contributes no functions to `Kora.bridge`; function errors pass through directly to the caller.
 
 The bridge does not migrate consumer resources. When migrating, replace their direct provider export calls with the corresponding `Kora.bridge` method in a separate change.
+
+## Inbound compatibility (`compat/`)
+
+`modules/bridge/modules/` holds the outbound adapters Kora resources use to talk to other resources
+(`Config.Bridge`). `modules/bridge/compat/` is the opposite direction: code that lets a script written for
+another framework run against Kora. It is not chosen by `Config.Bridge`; the files load from a fixed list in
+`fxmanifest.lua`.
+
+| Folder | Contents |
+|---|---|
+| `compat/shared/provide_export.lua` | The one `Kora.compat.provideExport(resource, export, callable)` implementation, loaded into kora_lib and, through `init.lua`, into each consumer. |
+| `compat/qb/ui/` | The qb-menu, qb-input, qb-radialmenu, qb-minigames and progressbar shims. They translate each resource's public exports and events onto `Kora.nui.*`, `Kora.minigames.*` and `Kora.progressbar.*`. |
+
+The QB core layer (`QBCore.*`) still lives in kora_core's `compat/` and will move here later; see
+[legacy compatibility](../../docs/legacy-compat.md) for what each shim covers and its caveats.

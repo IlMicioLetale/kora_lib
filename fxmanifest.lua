@@ -18,7 +18,7 @@ provide 'qb-radialmenu'
 provide 'qb-minigames'
 -- kora_lib's screenshot module implements screenshot-basic's public exports so
 -- existing resources can migrate without a second, permanently-rendering NUI
--- resource. The legacy export identities are registered by its late compat bridge.
+-- resource. The legacy export identities are registered by the module itself.
 provide 'screenshot-basic'
 
 -- Consumers pull the Kora proxy in with: shared_script '@kora_lib/init.lua'
@@ -166,7 +166,6 @@ client_scripts {
     'modules/bridge/compat/qb/ui/progressbar.lua',
     'modules/bridge/compat/qb/ui/qb-radialmenu.lua',
     'modules/bridge/compat/qb/ui/qb-minigames.lua',
-    'modules/bridge/compat/misc/screenshot-basic.lua',
     -- Optional FFT hooks: returns immediately unless fft_kora_hooks is true. Must
     -- precede finalise.lua so the exported Kora.nui.send carries its observer.
     'fft_hooks.lua',
