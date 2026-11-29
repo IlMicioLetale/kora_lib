@@ -32,9 +32,38 @@ local function printFailure(resource, message)
     print(('[kora_lib/versioncheck] %s: %s'):format(resource or 'unknown resource', message))
 end
 
---- Checks the invoking resource's manifest version against a raw GitHub fxmanifest.lua.
---- When it is out of date, prints a link to the corresponding GitHub patch-notes page.
----@param remoteManifestUrl string Raw URL for the latest fxmanifest.lua.
+local function printOutdated(resource, installedVersion, latestVersion, notesUrl)
+    if installedVersion == latestVersion then return end
+
+    print(('%s is out of date: your version %s | current version %s'):format(
+        resource, installedVersion, latestVersion
+    ))
+    print(('Update notes: %s'):format(notesUrl))
+end
+
+local function checkManifest(resource, installedVersion, remoteManifestUrl, patchNotesUrl)
+    PerformHttpRequest(remoteManifestUrl, function(statusCode, body, _, errorData)
+        if statusCode ~= 200 or type(body) ~= 'string' then
+            printFailure(resource, ('could not fetch remote fxmanifest.lua (HTTP %s): %s'):format(
+                tostring(statusCode), tostring(errorData or 'no response body')
+            ))
+            return
+        end
+
+        local latestVersion = readManifestVersion(body)
+        if not latestVersion then
+            printFailure(resource, 'remote fxmanifest.lua does not contain a valid version declaration.')
+            return
+        end
+
+        printOutdated(resource, installedVersion, latestVersion, toGitHubPageUrl(patchNotesUrl))
+    end, 'GET')
+end
+
+--- Checks the invoking resource's manifest version against the latest GitHub Release of its repository.
+--- When the repository has no release (or GitHub cannot be reached for it), falls back to the raw
+--- fxmanifest.lua. When out of date, prints a link to the release page or the patch-notes page.
+---@param remoteManifestUrl string Raw URL for the latest fxmanifest.lua (fallback and repository lookup).
 ---@param patchNotesUrl string Raw URL for a Markdown patch-notes file.
 ---@return boolean started Whether the asynchronous version request was started.
 function Kora.versioncheck.check(remoteManifestUrl, patchNotesUrl)
@@ -53,27 +82,25 @@ function Kora.versioncheck.check(remoteManifestUrl, patchNotesUrl)
         return false
     end
 
-    PerformHttpRequest(remoteManifestUrl, function(statusCode, body, _, errorData)
-        if statusCode ~= 200 or type(body) ~= 'string' then
-            printFailure(resource, ('could not fetch remote fxmanifest.lua (HTTP %s): %s'):format(
-                tostring(statusCode), tostring(errorData or 'no response body')
-            ))
-            return
-        end
+    local owner, repository = remoteManifestUrl:match('^https://raw%.githubusercontent%.com/([^/]+)/([^/]+)/')
+    if not owner then
+        checkManifest(resource, installedVersion, remoteManifestUrl, patchNotesUrl)
+        return true
+    end
 
-        local latestVersion = readManifestVersion(body)
-        if not latestVersion then
-            printFailure(resource, 'remote fxmanifest.lua does not contain a valid version declaration.')
-            return
-        end
+    PerformHttpRequest(('https://api.github.com/repos/%s/%s/releases/latest'):format(owner, repository),
+        function(statusCode, body)
+            local release = statusCode == 200 and type(body) == 'string' and json.decode(body) or nil
+            local latestVersion = type(release) == 'table' and normalizeVersion(release.tag_name) or nil
 
-        if installedVersion == latestVersion then return end
+            if not latestVersion then
+                checkManifest(resource, installedVersion, remoteManifestUrl, patchNotesUrl)
+                return
+            end
 
-        print(('%s is out of date: your version %s | current version %s'):format(
-            resource, installedVersion, latestVersion
-        ))
-        print(('Update notes: %s'):format(toGitHubPageUrl(patchNotesUrl)))
-    end, 'GET')
+            printOutdated(resource, installedVersion, latestVersion,
+                type(release.html_url) == 'string' and release.html_url or toGitHubPageUrl(patchNotesUrl))
+        end, 'GET', '', { ['User-Agent'] = 'kora_lib', Accept = 'application/vnd.github+json' })
 
     return true
 end
