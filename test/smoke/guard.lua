@@ -65,6 +65,16 @@ harness.test('rate allows up to max per window, then resets', function()
     harness.assertTrue(Kora.guard.rate(1, 'k', 3, 1000), 'a new window starts')
 end)
 
+harness.test('rateLimits=false makes rate always allow', function()
+    Config.guard.rateLimits = false
+    for _ = 1, 10 do
+        harness.assertTrue(Kora.guard.rate(1, 'off', 1, 1000), 'allowed while the switch is off')
+    end
+    Config.guard.rateLimits = nil
+    harness.assertTrue(Kora.guard.rate(1, 'off', 1, 1000), 'first call counts again')
+    harness.assertFalse(Kora.guard.rate(1, 'off', 1, 1000), 'limit applies again')
+end)
+
 harness.test('amount rejects out-of-range and non-finite values', function()
     harness.assertEqual(Kora.guard.amount(5, { min = 1, max = 10 }), 5)
     harness.assertEqual(Kora.guard.amount(0), nil)

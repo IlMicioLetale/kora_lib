@@ -20,7 +20,7 @@ end)
 
 | Function | Returns | Purpose |
 | --- | --- | --- |
-| `Kora.guard.rate(src, key, max, windowMs)` | `ok, reason?` | Allows `max` calls per window for a player and key. |
+| `Kora.guard.rate(src, key, max, windowMs)` | `ok, reason?` | Allows `max` calls per fixed window for a player and key; always allows when `Config.guard.rateLimits = false`. |
 | `Kora.guard.amount(value, opts?)` | `number?, reason?` | Finite number within `min` (default 1) and `max` (default 1000000); integers only unless `integer = false`. |
 | `Kora.guard.string(value, opts?)` | `string?, reason?` | String within `min` (default 1) and `max` (default 64) bytes, without control characters, optionally matching `pattern`. |
 | `Kora.guard.player(src, target, opts?)` | `target?, reason?` | Target is online, is not the caller unless `allowSelf`, and is within `maxDistance` (default 5.0; `false` skips the check). |
@@ -40,6 +40,7 @@ Config.guard = {
     kickWindow = 5,    -- minutes
     logFile = 'logs/guard.log', -- relative to kora_lib; false disables the file log
     discordWebhook = '', -- optional; empty keeps violations out of Discord
+    rateLimits = true, -- false turns every guard rate limit off (see below)
 }
 ```
 
@@ -63,3 +64,8 @@ Config.guard.defaultRateLimit = {
 
 Pass `rateLimit = false` when registering to opt a single handler out, or set
 `Config.guard.defaultRateLimit = false` to turn the default off server-wide.
+
+`Config.guard.rateLimits = false` is a single switch that turns off every guard
+rate limit: the default registration limit and every `Kora.guard.rate` call
+(which then always allows). Resources that rate-limit through `Kora.guard.rate`
+follow it. `Kora.guard.rate` is a fixed window.

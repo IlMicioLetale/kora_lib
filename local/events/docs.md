@@ -18,7 +18,7 @@ Registers `handler` to run when a client calls `Kora.events.trigger(name, ...)`.
 - `handler: fun(src: integer, ...: any)` — Called with the triggering player's server ID, followed by whatever arguments the client sent.
 - `opts.rateLimit: { max: 1–10000 integer, window: 1–86400000 integer } | false | nil`. When nil, `Config.guard.defaultRateLimit` applies (120 per 10 s); `false` opts out.
   — optional per-player, per-handler sliding window in milliseconds.
-  Omitted/`false` remains unlimited.
+  Omitted uses the default; `false` remains unlimited.
 
 #### Behavior
 Requests are only dispatched to `handler` if the triggering client's session token (established during the handshake) matches what the server has stored for that player. Anything else — no token, wrong token, wrong types — is dropped without running `handler` or raising an error. Token and handler resolution happen before rate quota is consumed. Over-limit events are silently dropped.

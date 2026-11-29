@@ -10,11 +10,15 @@ local DEFAULTS = {
     kickWindow = 5, -- minutes
     logFile = 'logs/guard.log', -- relative to kora_lib; false disables the file log
     discordWebhook = '', -- opt-in; empty = off
+    rateLimits = true, -- false turns every rate limit added by the guard off
 }
 
 local function setting(name)
     local cfg = Config and Config.guard
-    local value = type(cfg) == 'table' and cfg[name] or nil
+    local value
+    if type(cfg) == 'table' then
+        value = cfg[name]
+    end
     if value == nil then
         return DEFAULTS[name]
     end
@@ -38,7 +42,7 @@ local function validSource(src)
     return isInteger(src) and src >= 1
 end
 
----Fixed-window rate limit per (player, key).
+---Fixed-window rate limit per (player, key). Always allows when Config.guard.rateLimits is false.
 ---@param src integer
 ---@param key string
 ---@param max integer calls allowed per window
@@ -46,6 +50,9 @@ end
 ---@return boolean ok
 ---@return string? reason
 function Kora.guard.rate(src, key, max, windowMs)
+    if setting('rateLimits') == false then
+        return true
+    end
     if
         not validSource(src)
         or type(key) ~= 'string'

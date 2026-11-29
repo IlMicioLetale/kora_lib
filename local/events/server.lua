@@ -22,9 +22,12 @@ local DEFAULT_RATE_LIMIT = { max = 120, window = 10000 }
 local function defaultRateLimit(name)
     local cfg = Config and Config.guard
     local default
-    if type(cfg) == 'table' then default = cfg.defaultRateLimit end
+    if type(cfg) == 'table' then
+        if cfg.rateLimits == false then return nil end
+        default = cfg.defaultRateLimit
+    end
     if default == nil then default = DEFAULT_RATE_LIMIT end
-    if default == false then return nil end
+    if type(default) ~= 'table' then return nil end
     if type(default.exempt) == 'table' then
         for _, exempt in ipairs(default.exempt) do
             if exempt == name then return nil end
