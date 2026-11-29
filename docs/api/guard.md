@@ -1,0 +1,53 @@
+---
+title: "Guard"
+sidebar_position: 25
+---
+
+
+# Kora.guard
+
+Server-side helpers for validating what a client sends. Every function reports
+failure through its return values and never raises, so a handler can reject a
+request without producing a script error.
+
+```lua
+Kora.events.register('shop:buy', function(src, item, count)
+    if not Kora.guard.rate(src, 'shop:buy', 10, 10000) then return end
+    local amount = Kora.guard.amount(count, { min = 1, max = 50 })
+    if not amount then
+        Kora.guard.violation(src, 'shop.amount')
+        return
+    end
+    -- ...
+end)
+```
+
+## Functions
+
+| Function | Returns | Purpose |
+| --- | --- | --- |
+| `Kora.guard.rate(src, key, max, windowMs)` | `ok, reason?` | Allows `max` calls per window for a player and key. |
+| `Kora.guard.amount(value, opts?)` | `number?, reason?` | Finite number within `min` (default 1) and `max` (default 1000000); integers only unless `integer = false`. |
+| `Kora.guard.string(value, opts?)` | `string?, reason?` | String within `min` (default 1) and `max` (default 64) bytes, without control characters, optionally matching `pattern`. |
+| `Kora.guard.player(src, target, opts?)` | `target?, reason?` | Target is online, is not the caller unless `allowSelf`, and is within `maxDistance` (default 5.0; `false` skips the check). |
+| `Kora.guard.near(src, coords, radius?)` | `ok, reason?` | Non-raising form of `Kora.distance.player`. |
+| `Kora.guard.job(src, opts)` | `ok, reason?` | Checks job `names`, job `types`, `onduty` and `minGrade` through kora_core. |
+| `Kora.guard.busy(src, key)` | `release?` | In-flight lock per player and key. Returns `nil` while it is held. Frees itself when the player leaves or after 30 seconds. |
+| `Kora.guard.violation(src, code, detail?)` | nothing | Records a rejected request and applies the violation policy. |
+
+## Violation policy
+
+A rejected request is dropped and logged. A player who repeats violations is
+kicked, never banned. Configure it in `server/config.lua`:
+
+```lua
+Config.guard = {
+    kickAfter = 10,    -- violations inside kickWindow before a kick; 0 disables kicking
+    kickWindow = 5,    -- minutes
+    logFile = 'logs/guard.log', -- relative to kora_lib; false disables the file log
+    discordWebhook = '', -- optional; empty keeps violations out of Discord
+}
+```
+
+Violations are written to the console log and to `logs/guard.log` in kora_lib.
+Discord reporting is opt-in through `discordWebhook`.
