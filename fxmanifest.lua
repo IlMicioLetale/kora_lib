@@ -39,7 +39,7 @@ files {
     'modules/config/consumer.lua',
     -- Loaded into each consumer so compatibility handlers belong to and stop
     -- with the resource that provides the alias.
-    'modules/bridge/compat/shared/provider.lua',
+    'modules/bridge/compat/shared/provide_export.lua',
     -- Stateless hot-path helpers execute in the consumer that imports
     -- init.lua. stream is client-only so model/asset natives belong to the
     -- calling script; init.lua selects only files valid for the current realm.

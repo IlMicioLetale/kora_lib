@@ -26,12 +26,13 @@ end
 
 dofile(repoRoot .. 'init.lua')
 
-harness.test('consumer compat aliases register in the consumers environment', function()
+harness.test('consumer compat aliases register in the consumers environment through the shared helper', function()
     local expected = function() return 'ok' end
     Kora.compat.provideExport('legacy', 'action', expected)
     local provided
     handlers.__cfx_export_legacy_action(function(value) provided = value end)
     harness.assertEqual(provided, expected)
+    harness.assertThrows(function() Kora.compat.provideExport('legacy', 'bad', 'not callable') end)
 end)
 
 harness.test('Kora.callback.trigger unpacks the packed export so a reason after a leading nil survives', function()

@@ -20,14 +20,4 @@ harness.test('provideExport registers callable values under another identity', f
     harness.assertEqual(provided, expected)
 end)
 
-harness.test('the consumer-local provider exposes the same registration contract', function()
-    local createProvider = dofile(repoRoot .. 'modules/bridge/compat/shared/provider.lua')
-    local provider = createProvider()
-    local expected = setmetatable({}, { __call = function() end })
-    provider.provideExport('consumer-alias', 'callable', expected)
-    local provided
-    handlers['__cfx_export_consumer-alias_callable'](function(value) provided = value end)
-    harness.assertEqual(provided, expected)
-end)
-
 harness.report('bridge_compat_shared')
