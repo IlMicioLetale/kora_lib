@@ -6,7 +6,7 @@ local isFiniteNumber = Kora.util.isFiniteNumber
 local isInteger = Kora.util.isInteger
 
 local DEFAULTS = {
-    kickAfter = 10, -- violations inside kickWindow before the player is kicked; 0 disables kicking
+    kickAfter = 25, -- violations inside kickWindow before the player is kicked; 0 disables kicking
     kickWindow = 5, -- minutes
     logFile = 'logs/guard.log', -- relative to kora_lib; false disables the file log
     discordWebhook = '', -- opt-in; empty = off

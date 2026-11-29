@@ -42,7 +42,7 @@ kicked, never banned. Configure it in `server/config.lua`:
 
 ```lua
 Config.guard = {
-    kickAfter = 10,    -- violations inside kickWindow before a kick; 0 disables kicking
+    kickAfter = 25,    -- violations inside kickWindow before a kick; 0 disables kicking
     kickWindow = 5,    -- minutes
     logFile = 'logs/guard.log', -- relative to kora_lib; false disables the file log
     discordWebhook = '', -- optional; empty keeps violations out of Discord
