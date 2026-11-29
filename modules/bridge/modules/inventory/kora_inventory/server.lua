@@ -1,14 +1,12 @@
 -- kora_inventory (and any resource that provides the upstream qb-inventory
 -- surface). Signatures follow qb-inventory so existing call sites swap one for
--- one. The caller's resource name becomes the default `reason`, because the
--- inventory's item-creation audit log would otherwise attribute every add made
--- through this export to kora_lib.
+-- one.
 local inventory = exports['qb-inventory']
 
-local function callerReason(reason)
-    return reason or GetInvokingResource()
-end
-
+-- This code runs inside kora_lib, so the inventory sees kora_lib as the invoker.
+-- The real calling resource goes as a trailing argument after `isInternalMove`;
+-- kora_inventory honours it only when the call comes from kora_lib itself, so
+-- no other resource can pick the name its audit entries are filed under.
 function Kora.bridge.hasItem(src, item, amount)
     return inventory:HasItem(src, item, amount)
 end
@@ -18,11 +16,11 @@ function Kora.bridge.canAddItem(src, item, amount)
 end
 
 function Kora.bridge.addItem(src, item, amount, slot, info, reason)
-    return inventory:AddItem(src, item, amount, slot, info, callerReason(reason))
+    return inventory:AddItem(src, item, amount, slot, info, reason, nil, GetInvokingResource())
 end
 
 function Kora.bridge.removeItem(src, item, amount, slot, reason)
-    return inventory:RemoveItem(src, item, amount, slot, callerReason(reason))
+    return inventory:RemoveItem(src, item, amount, slot, reason, nil, GetInvokingResource())
 end
 
 function Kora.bridge.setItemInfo(src, item, info, slot)
