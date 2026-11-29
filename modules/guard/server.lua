@@ -15,7 +15,9 @@ local DEFAULTS = {
 local function setting(name)
     local cfg = Config and Config.guard
     local value = type(cfg) == 'table' and cfg[name] or nil
-    if value == nil then return DEFAULTS[name] end
+    if value == nil then
+        return DEFAULTS[name]
+    end
     return value
 end
 
@@ -44,12 +46,21 @@ end
 ---@return boolean ok
 ---@return string? reason
 function Kora.guard.rate(src, key, max, windowMs)
-    if not validSource(src) or type(key) ~= 'string' or not isInteger(max) or max < 1
-        or not isInteger(windowMs) or windowMs < 1 then
+    if
+        not validSource(src)
+        or type(key) ~= 'string'
+        or not isInteger(max)
+        or max < 1
+        or not isInteger(windowMs)
+        or windowMs < 1
+    then
         return false, 'invalid_arguments'
     end
     local bySource = rates[src]
-    if not bySource then bySource = {}; rates[src] = bySource end
+    if not bySource then
+        bySource = {}
+        rates[src] = bySource
+    end
 
     local now = GetGameTimer()
     local bucket = bySource[key]
@@ -57,7 +68,9 @@ function Kora.guard.rate(src, key, max, windowMs)
         bySource[key] = { startedAt = now, count = 1 }
         return true
     end
-    if bucket.count >= max then return false, 'rate_limited' end
+    if bucket.count >= max then
+        return false, 'rate_limited'
+    end
     bucket.count = bucket.count + 1
     return true
 end
@@ -69,10 +82,18 @@ end
 ---@return string? reason
 function Kora.guard.amount(value, opts)
     opts = opts or {}
-    if type(value) ~= 'number' or not isFiniteNumber(value) then return nil, 'not_a_number' end
-    if opts.integer ~= false and value % 1 ~= 0 then return nil, 'not_an_integer' end
-    if value < (opts.min or 1) then return nil, 'too_small' end
-    if value > (opts.max or 1000000) then return nil, 'too_large' end
+    if type(value) ~= 'number' or not isFiniteNumber(value) then
+        return nil, 'not_a_number'
+    end
+    if opts.integer ~= false and value % 1 ~= 0 then
+        return nil, 'not_an_integer'
+    end
+    if value < (opts.min or 1) then
+        return nil, 'too_small'
+    end
+    if value > (opts.max or 1000000) then
+        return nil, 'too_large'
+    end
     return value
 end
 
@@ -83,11 +104,21 @@ end
 ---@return string? reason
 function Kora.guard.string(value, opts)
     opts = opts or {}
-    if type(value) ~= 'string' then return nil, 'not_a_string' end
-    if #value < (opts.min or 1) then return nil, 'too_short' end
-    if #value > (opts.max or 64) then return nil, 'too_long' end
-    if value:find('%c') then return nil, 'control_characters' end
-    if opts.pattern and not value:find(opts.pattern) then return nil, 'pattern_mismatch' end
+    if type(value) ~= 'string' then
+        return nil, 'not_a_string'
+    end
+    if #value < (opts.min or 1) then
+        return nil, 'too_short'
+    end
+    if #value > (opts.max or 64) then
+        return nil, 'too_long'
+    end
+    if value:find('%c') then
+        return nil, 'control_characters'
+    end
+    if opts.pattern and not value:find(opts.pattern) then
+        return nil, 'pattern_mismatch'
+    end
     return value
 end
 
@@ -98,10 +129,16 @@ end
 ---@return boolean ok
 ---@return string? reason
 function Kora.guard.near(src, coords, radius)
-    if not validSource(src) then return false, 'invalid_source' end
+    if not validSource(src) then
+        return false, 'invalid_source'
+    end
     local ok, within = pcall(Kora.distance.player, src, coords, radius)
-    if not ok then return false, 'position_unavailable' end
-    if not within then return false, 'too_far' end
+    if not ok then
+        return false, 'position_unavailable'
+    end
+    if not within then
+        return false, 'too_far'
+    end
     return true
 end
 
@@ -114,15 +151,29 @@ end
 ---@return string? reason
 function Kora.guard.player(src, target, opts)
     opts = opts or {}
-    if not validSource(src) then return nil, 'invalid_source' end
-    if type(target) == 'string' then target = tonumber(target) end
-    if not validSource(target) then return nil, 'invalid_target' end
-    if target == src and not opts.allowSelf then return nil, 'self_target' end
-    if not GetPlayerName(target) then return nil, 'offline' end
+    if not validSource(src) then
+        return nil, 'invalid_source'
+    end
+    if type(target) == 'string' then
+        target = tonumber(target)
+    end
+    if not validSource(target) then
+        return nil, 'invalid_target'
+    end
+    if target == src and not opts.allowSelf then
+        return nil, 'self_target'
+    end
+    if not GetPlayerName(target) then
+        return nil, 'offline'
+    end
     if opts.maxDistance ~= false and target ~= src then
         local ok, within = pcall(Kora.distance.entity, src, GetPlayerPed(target), opts.maxDistance)
-        if not ok then return nil, 'position_unavailable' end
-        if not within then return nil, 'too_far' end
+        if not ok then
+            return nil, 'position_unavailable'
+        end
+        if not within then
+            return nil, 'too_far'
+        end
     end
     return target
 end
@@ -133,19 +184,33 @@ end
 ---@return boolean ok
 ---@return string? reason
 function Kora.guard.job(src, opts)
-    if not validSource(src) or type(opts) ~= 'table' then return false, 'invalid_arguments' end
-    local ok, job = pcall(function() return exports.kora_core:getJob(src) end)
-    if not ok or type(job) ~= 'table' then return false, 'no_job' end
+    if not validSource(src) or type(opts) ~= 'table' then
+        return false, 'invalid_arguments'
+    end
+    local ok, job = pcall(function()
+        return exports.kora_core:getJob(src)
+    end)
+    if not ok or type(job) ~= 'table' then
+        return false, 'no_job'
+    end
 
     local function listed(list, value)
-        if type(list) ~= 'table' then return true end
+        if type(list) ~= 'table' then
+            return true
+        end
         for index = 1, #list do
-            if list[index] == value then return true end
+            if list[index] == value then
+                return true
+            end
         end
         return false
     end
-    if not listed(opts.names, job.name) or not listed(opts.types, job.type) then return false, 'wrong_job' end
-    if opts.onduty and not job.onduty then return false, 'off_duty' end
+    if not listed(opts.names, job.name) or not listed(opts.types, job.type) then
+        return false, 'wrong_job'
+    end
+    if opts.onduty and not job.onduty then
+        return false, 'off_duty'
+    end
     if opts.minGrade and (tonumber(job.grade and job.grade.level) or 0) < opts.minGrade then
         return false, 'grade_too_low'
     end
@@ -158,10 +223,17 @@ end
 ---@param key string
 ---@return fun()? release
 function Kora.guard.busy(src, key)
-    if not validSource(src) or type(key) ~= 'string' then return nil end
+    if not validSource(src) or type(key) ~= 'string' then
+        return nil
+    end
     local bySource = busyLocks[src]
-    if not bySource then bySource = {}; busyLocks[src] = bySource end
-    if bySource[key] then return nil end
+    if not bySource then
+        bySource = {}
+        busyLocks[src] = bySource
+    end
+    if bySource[key] then
+        return nil
+    end
 
     local token = {}
     bySource[key] = token
@@ -169,7 +241,9 @@ function Kora.guard.busy(src, key)
         local locks = busyLocks[src]
         if locks and locks[key] == token then
             locks[key] = nil
-            if next(locks) == nil then busyLocks[src] = nil end
+            if next(locks) == nil then
+                busyLocks[src] = nil
+            end
         end
     end
     SetTimeout(BUSY_TTL_MS, release)
@@ -188,12 +262,16 @@ local function flushLog()
 
     local resource = GetCurrentResourceName()
     local existing = LoadResourceFile(resource, path) or ''
-    if #existing > LOG_MAX_BYTES then existing = existing:sub(-(LOG_MAX_BYTES // 2)) end
+    if #existing > LOG_MAX_BYTES then
+        existing = existing:sub(-(LOG_MAX_BYTES // 2))
+    end
     SaveResourceFile(resource, path, existing .. lines, -1)
 end
 
 local function writeLog(line)
-    if not setting('logFile') or #logQueue >= LOG_MAX_QUEUE then return end
+    if not setting('logFile') or #logQueue >= LOG_MAX_QUEUE then
+        return
+    end
     logQueue[#logQueue + 1] = line
     if not flushScheduled then
         flushScheduled = true
@@ -203,9 +281,16 @@ end
 
 local function sendDiscord(content)
     local url = setting('discordWebhook')
-    if type(url) ~= 'string' or url == '' then return end
-    PerformHttpRequest(url, function() end, 'POST', json.encode({ content = content:sub(1, 1800) }),
-        { ['Content-Type'] = 'application/json' })
+    if type(url) ~= 'string' or url == '' then
+        return
+    end
+    PerformHttpRequest(
+        url,
+        function() end,
+        'POST',
+        json.encode({ content = content:sub(1, 1800) }),
+        { ['Content-Type'] = 'application/json' }
+    )
 end
 
 ---Single sink for rejected requests. Drops are the caller's job; this records the
@@ -214,7 +299,9 @@ end
 ---@param code string short stable identifier, e.g. 'banking.amount'
 ---@param detail? string
 function Kora.guard.violation(src, code, detail)
-    if not validSource(src) or type(code) ~= 'string' then return end
+    if not validSource(src) or type(code) ~= 'string' then
+        return
+    end
     code = code:sub(1, 64)
     detail = type(detail) == 'string' and detail:gsub('%c', ' '):sub(1, 120) or ''
 
@@ -223,20 +310,32 @@ function Kora.guard.violation(src, code, detail)
     if not lastLogged[dedupeKey] or now - lastLogged[dedupeKey] >= LOG_DEDUPE_MS then
         lastLogged[dedupeKey] = now
         local name = GetPlayerName(src) or 'unknown'
-        local line = ('%s src=%d name=%s code=%s %s'):format(os.date('!%Y-%m-%dT%H:%M:%SZ'), src,
-            name:gsub('%c', ' '), code, detail)
+        local line = ('%s src=%d name=%s code=%s %s'):format(
+            os.date('!%Y-%m-%dT%H:%M:%SZ'),
+            src,
+            name:gsub('%c', ' '),
+            code,
+            detail
+        )
         Kora.logging.warn('lib.guard.violation', 'Rejected request', { source = src, code = code, detail = detail })
         writeLog(line)
         sendDiscord('Rejected request: ' .. line)
     end
 
     local kickAfter = setting('kickAfter')
-    if not kickAfter or kickAfter < 1 then return end
+    if not kickAfter or kickAfter < 1 then
+        return
+    end
     local window = (setting('kickWindow') or 5) * 60000
     local history = violations[src]
-    if not history then history = {}; violations[src] = history end
+    if not history then
+        history = {}
+        violations[src] = history
+    end
     history[#history + 1] = now
-    while history[1] and now - history[1] > window do table.remove(history, 1) end
+    while history[1] and now - history[1] > window do
+        table.remove(history, 1)
+    end
     if #history >= kickAfter then
         violations[src] = nil
         DropPlayer(src, 'Disconnected: too many rejected requests.')
@@ -250,10 +349,14 @@ AddEventHandler('playerDropped', function()
     violations[src] = nil
     local prefix = src .. ':'
     for key in pairs(lastLogged) do
-        if key:sub(1, #prefix) == prefix then lastLogged[key] = nil end
+        if key:sub(1, #prefix) == prefix then
+            lastLogged[key] = nil
+        end
     end
 end)
 
 AddEventHandler('onResourceStop', function(resource)
-    if resource == GetCurrentResourceName() then flushLog() end
+    if resource == GetCurrentResourceName() then
+        flushLog()
+    end
 end)
