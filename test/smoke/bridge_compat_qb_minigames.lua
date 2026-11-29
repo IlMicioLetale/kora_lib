@@ -23,8 +23,8 @@ Kora.minigames.play = function(gameType, opts)
     return p
 end
 
-dofile(repoRoot .. "compat/shared.lua")
-dofile(repoRoot .. "compat/client/qb-minigames.lua")
+dofile(repoRoot .. "modules/bridge/compat/shared/provide_export.lua")
+dofile(repoRoot .. "modules/bridge/compat/qb/ui/qb-minigames.lua")
 
 local function getExport(providedResource, exportName)
     local handlers = net.eventHandlers[("__cfx_export_%s_%s"):format(providedResource, exportName)]
@@ -156,4 +156,4 @@ harness.test("the export path consumes Kora.minigames.play's plain result direct
     _G.GetInvokingResource = function() return nil end
 end)
 
-harness.report("compat_qb_minigames")
+harness.report("bridge_compat_qb_minigames")

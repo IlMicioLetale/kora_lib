@@ -1,7 +1,7 @@
 # Minigames
 
 ## Overview
-The minigames module gives you eleven server-validated skill-check minigames -- lockpick, skillbar, circuit, mash-key, fishing, pinpad, quiz, wordguess, wordscramble, keys, and hacking. The server generates every round's solution and validates every submitted attempt; the client only renders the puzzle and reports bounded raw input. For a result that gates a real server action, use the authorization/proof flow below: ordinary and legacy client-only calls remain playable but deliberately cannot mint a server-consumable proof. The last six types back `compat/client/qb-minigames.lua`, a drop-in shim for the real `github.com/qbcore-fivem/qb-minigames` resource -- see "Legacy compat" below.
+The minigames module gives you eleven server-validated skill-check minigames -- lockpick, skillbar, circuit, mash-key, fishing, pinpad, quiz, wordguess, wordscramble, keys, and hacking. The server generates every round's solution and validates every submitted attempt; the client only renders the puzzle and reports bounded raw input. For a result that gates a real server action, use the authorization/proof flow below: ordinary and legacy client-only calls remain playable but deliberately cannot mint a server-consumable proof. The last six types back `modules/bridge/compat/qb/ui/qb-minigames.lua`, a drop-in shim for the real `github.com/qbcore-fivem/qb-minigames` resource -- see "Legacy compat" below.
 
 ## API
 
@@ -147,7 +147,7 @@ Authorizations are single-start capabilities. Failed or cancelled sessions do no
 0–1 motion formula used by both the renderer and server validation.
 
 ## Legacy compat
-`compat/client/qb-minigames.lua` keeps scripts written against the real `github.com/qbcore-fivem/qb-minigames` resource working unmodified via `provide 'qb-minigames'` plus the same `__cfx_export_` identity-hijack `compat/client/qb-menu.lua` uses. Mapping table:
+`modules/bridge/compat/qb/ui/qb-minigames.lua` keeps scripts written against the real `github.com/qbcore-fivem/qb-minigames` resource working unmodified via `provide 'qb-minigames'` plus the same `__cfx_export_` identity-hijack `modules/bridge/compat/qb/ui/qb-menu.lua` uses. Mapping table:
 
 | `exports['qb-minigames']:...` | Maps to | Notes |
 |---|---|---|

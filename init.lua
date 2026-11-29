@@ -80,7 +80,7 @@ end
 
 local function getCompatModule()
     if compatModule then return compatModule end
-    local path = 'compat/provider.lua'
+    local path = 'modules/bridge/compat/shared/provider.lua'
     compatModule = compileKoraFile(path)()()
     return compatModule
 end

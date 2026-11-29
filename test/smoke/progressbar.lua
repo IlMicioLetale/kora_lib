@@ -861,7 +861,7 @@ Kora.compat.provideExport = function(identity, name, callback)
 end
 LocalPlayer = { state = { inv_busy = false } }
 function LocalPlayer.state:set(key, value) self[key] = value end
-dofile(repoRoot .. 'compat/client/progressbar.lua')
+dofile(repoRoot .. 'modules/bridge/compat/qb/ui/progressbar.lua')
 
 harness.test('legacy progress exports preserve callbacks, busy rejection and sequential bars', function()
     reset()

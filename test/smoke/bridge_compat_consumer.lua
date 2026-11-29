@@ -77,4 +77,4 @@ harness.test('init does not expose the internal helper to consumer scripts or re
     harness.assertEqual(rawget(_G, 'KoraLang'), nil)
 end)
 
-harness.report('compat_consumer')
+harness.report('bridge_compat_consumer')

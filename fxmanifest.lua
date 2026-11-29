@@ -10,7 +10,7 @@ description 'Lightweight Lua library exposing a shared Kora namespace over FiveM
 dependency 'kora_theme'
 
 -- `provide` only satisfies another resource's `dependency` check; the exports themselves are
--- bridged by the __cfx_export_ identity registration in compat/client/* via Kora.compat.provideExport.
+-- bridged by the __cfx_export_ identity registration in modules/bridge/compat/qb/ui/* via Kora.compat.provideExport.
 provide 'qb-menu'
 provide 'qb-input'
 provide 'progressbar'
@@ -39,7 +39,7 @@ files {
     'modules/config/consumer.lua',
     -- Loaded into each consumer so compatibility handlers belong to and stop
     -- with the resource that provides the alias.
-    'compat/provider.lua',
+    'modules/bridge/compat/shared/provider.lua',
     -- Stateless hot-path helpers execute in the consumer that imports
     -- init.lua. stream is client-only so model/asset natives belong to the
     -- calling script; init.lua selects only files valid for the current realm.
@@ -99,14 +99,14 @@ shared_scripts {
     'modules/util/shared.lua',
     'modules/vehicle/shared.lua',
     -- Shared so compatibility providers can register aliases in either realm.
-    'compat/shared.lua',
+    'modules/bridge/compat/shared/provide_export.lua',
     'modules/qa/audit.lua'
 }
 
 -- local/resources must load before every other local/ module: callback and events call
 -- Kora.resources.registry()/serverRegistry() at load time. A `local/**/client.lua` glob would sort
 -- "resources" after them alphabetically, so local/ is listed explicitly; add new local/ modules here, after resources.
--- compat/client/* load after the explicit modules client list (they call Kora.nui.*/Kora.minigames.* directly) and before
+-- modules/bridge/compat/{qb/ui,misc}/* load after the explicit modules client list (they call Kora.nui.*/Kora.minigames.* directly) and before
 -- finalise. Calling those modules directly, not via exports.kora_lib, keeps GetInvokingResource() pointing at
 -- the real external caller.
 client_scripts {
@@ -161,12 +161,12 @@ client_scripts {
     -- Loaded after every module client so the built-in settings app can use
     -- both the blip registry and the shared AppShell without load-order races.
     'modules/blips/settings.lua',
-    'compat/client/qb-menu.lua',
-    'compat/client/qb-input.lua',
-    'compat/client/progressbar.lua',
-    'compat/client/qb-radialmenu.lua',
-    'compat/client/qb-minigames.lua',
-    'compat/client/screenshot-basic.lua',
+    'modules/bridge/compat/qb/ui/qb-menu.lua',
+    'modules/bridge/compat/qb/ui/qb-input.lua',
+    'modules/bridge/compat/qb/ui/progressbar.lua',
+    'modules/bridge/compat/qb/ui/qb-radialmenu.lua',
+    'modules/bridge/compat/qb/ui/qb-minigames.lua',
+    'modules/bridge/compat/misc/screenshot-basic.lua',
     -- Optional FFT hooks: returns immediately unless fft_kora_hooks is true. Must
     -- precede finalise.lua so the exported Kora.nui.send carries its observer.
     'fft_hooks.lua',

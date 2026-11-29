@@ -43,8 +43,8 @@ Kora.keybind = { add = function(options)
     return { remove = function() return true end }
 end }
 
-dofile(repoRoot .. "compat/shared.lua")
-dofile(repoRoot .. "compat/client/qb-menu.lua")
+dofile(repoRoot .. "modules/bridge/compat/shared/provide_export.lua")
+dofile(repoRoot .. "modules/bridge/compat/qb/ui/qb-menu.lua")
 
 local function getExport(providedResource, exportName)
     local handlers = net.eventHandlers[("__cfx_export_%s_%s"):format(providedResource, exportName)]
@@ -268,4 +268,4 @@ harness.test("menuClosed fires only on a user close, not after a programmatic cl
     net.eventHandlers["qb-menu:client:menuClosed"] = nil
 end)
 
-harness.report("compat_qb_menu")
+harness.report("bridge_compat_qb_menu")

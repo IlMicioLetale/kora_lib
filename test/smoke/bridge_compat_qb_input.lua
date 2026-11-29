@@ -26,8 +26,8 @@ Kora.nui = {
     end,
 }
 
-dofile(repoRoot .. "compat/shared.lua")
-dofile(repoRoot .. "compat/client/qb-input.lua")
+dofile(repoRoot .. "modules/bridge/compat/shared/provide_export.lua")
+dofile(repoRoot .. "modules/bridge/compat/qb/ui/qb-input.lua")
 
 local function getExport(providedResource, exportName)
     local handlers = net.eventHandlers[("__cfx_export_%s_%s"):format(providedResource, exportName)]
@@ -210,4 +210,4 @@ harness.test("the export path consumes Kora.nui.openInputDialog's plain result d
     _G.GetInvokingResource = function() return nil end
 end)
 
-harness.report("compat_qb_input")
+harness.report("bridge_compat_qb_input")
