@@ -16,7 +16,7 @@ Registers `handler` to run when a client calls `Kora.events.trigger(name, ...)`.
 #### Parameters
 - `name: string` — Logical action name (1–128 bytes).
 - `handler: fun(src: integer, ...: any)` — Called with the triggering player's server ID, followed by whatever arguments the client sent.
-- `opts.rateLimit: { max: 1–10000 integer, window: 1–86400000 integer } | false | nil`
+- `opts.rateLimit: { max: 1–10000 integer, window: 1–86400000 integer } | false | nil`. When nil, `Config.guard.defaultRateLimit` applies (120 per 10 s); `false` opts out.
   — optional per-player, per-handler sliding window in milliseconds.
   Omitted/`false` remains unlimited.
 

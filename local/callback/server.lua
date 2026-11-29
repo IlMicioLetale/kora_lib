@@ -17,11 +17,39 @@ local MAX_RATE_LIMIT = 10000
 local MAX_RATE_WINDOW = 86400000
 local HANDSHAKE_LIMIT = { max = 5, window = 60000 }
 
-local function normalizeRateLimit(opts)
-    if opts == nil then return nil end
-    assert(type(opts) == 'table', KoraLang('Local.Callback.registration_options_must_be_table'))
-    local limit = opts.rateLimit
-    if limit == nil or limit == false then return nil end
+local DEFAULT_RATE_LIMIT = { max = 120, window = 10000 }
+
+-- Registrations without an explicit `rateLimit` get Config.guard.defaultRateLimit
+-- (120 calls per 10 s per player). `rateLimit = false` opts a registration out,
+-- `defaultRateLimit = false` turns the default off server-wide, and names listed
+-- in `exempt` (exact) or `exemptPrefixes` keep the old unlimited behaviour.
+local function defaultRateLimit(name)
+    local cfg = Config and Config.guard
+    local default
+    if type(cfg) == 'table' then default = cfg.defaultRateLimit end
+    if default == nil then default = DEFAULT_RATE_LIMIT end
+    if default == false then return nil end
+    if type(default.exempt) == 'table' then
+        for _, exempt in ipairs(default.exempt) do
+            if exempt == name then return nil end
+        end
+    end
+    if type(default.exemptPrefixes) == 'table' then
+        for _, prefix in ipairs(default.exemptPrefixes) do
+            if name:sub(1, #prefix) == prefix then return nil end
+        end
+    end
+    return { max = default.max or DEFAULT_RATE_LIMIT.max, window = default.window or DEFAULT_RATE_LIMIT.window },
+        true
+end
+
+local function normalizeRateLimit(opts, name)
+    if opts ~= nil then
+        assert(type(opts) == 'table', KoraLang('Local.Callback.registration_options_must_be_table'))
+    end
+    local limit = opts and opts.rateLimit
+    if limit == nil then return defaultRateLimit(name) end
+    if limit == false then return nil end
     assert(type(limit) == 'table', KoraLang('Local.Callback.rate_limit_table_or_false'))
     assert(isInteger(limit.max) and limit.max >= 1 and limit.max <= MAX_RATE_LIMIT,
         KoraLang('Local.Callback.rate_limit_max', MAX_RATE_LIMIT))
@@ -123,7 +151,7 @@ local envelope = KoraLibCallbackEnvelope
 function Kora.callback.register(name, handler, opts)
     Kora.callback.assertName(name)
     assert(isCallable(handler), KoraLang('Local.Callback.handler_must_be_function'))
-    local rateLimit = normalizeRateLimit(opts)
+    local rateLimit, isDefaultLimit = normalizeRateLimit(opts, name)
     local replace = opts and opts.replace == true
 
     local owner = GetInvokingResource() or GetCurrentResourceName()
@@ -134,7 +162,7 @@ function Kora.callback.register(name, handler, opts)
             'Local.Callback.overwritten', name, previousOwner, owner))
     end
 
-    registry[name] = { handler = handler, rateLimit = rateLimit }
+    registry[name] = { handler = handler, rateLimit = rateLimit, defaulted = isDefaultLimit }
     clearRateLimit(name)
     callbackOwnership.track(owner, name)
 end
@@ -239,6 +267,7 @@ RegisterNetEvent(events.invoke, function(token, requestId, name, ...)
     end
     local allowed, retryAfter = consumeRateLimit(name, src, definition.rateLimit)
     if not allowed then
+        if definition.defaulted then Kora.guard.violation(src, 'rate_limit', name) end
         TriggerClientEvent(events.response, src, requestId, false,
             KoraLang('Local.Callback.rate_limit_exceeded', retryAfter))
         return

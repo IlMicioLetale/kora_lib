@@ -11,4 +11,12 @@ Config.guard = {
     kickWindow = 5, -- minutes
     logFile = 'logs/guard.log', -- relative to this resource; false disables the file log
     discordWebhook = '', -- optional; leave empty to keep violations out of Discord
+    -- Applied to every Kora.events/callback.register call without its own `rateLimit`.
+    -- `rateLimit = false` on a registration opts that one out; `defaultRateLimit = false` disables this server-wide.
+    defaultRateLimit = {
+        max = 120,
+        window = 10000, -- ms
+        exempt = {}, -- exact event/callback names that keep no default limit
+        exemptPrefixes = { 'kora_phone:' }, -- phone routes already carry their own per-route limits
+    },
 }

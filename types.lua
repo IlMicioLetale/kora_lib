@@ -42,7 +42,7 @@
 ---@field timeout? integer Server-only request timeout in milliseconds; must be greater than 1000.
 
 ---@class KoraRegistrationOptions
----@field rateLimit? KoraRateLimit|false Client-to-server registrations only; omitted/false is unlimited.
+---@field rateLimit? KoraRateLimit|false Client-to-server registrations only; omitted uses Config.guard.defaultRateLimit (120 per 10 s), false is unlimited.
 
 ---@class KoraResourcesRegistry
 ---@field track fun(resource: string, id: any)
