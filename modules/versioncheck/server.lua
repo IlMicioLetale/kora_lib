@@ -44,8 +44,8 @@ end
 local function checkManifest(resource, installedVersion, remoteManifestUrl, patchNotesUrl)
     PerformHttpRequest(remoteManifestUrl, function(statusCode, body, _, errorData)
         if statusCode ~= 200 or type(body) ~= 'string' then
-            printFailure(resource, ('could not fetch remote fxmanifest.lua (HTTP %s): %s'):format(
-                tostring(statusCode), tostring(errorData or 'no response body')
+            Kora.print.debug(('[kora_lib/versioncheck] %s: could not fetch remote fxmanifest.lua (HTTP %s): %s'):format(
+                resource or 'unknown resource', tostring(statusCode), tostring(errorData or 'no response body')
             ))
             return
         end
