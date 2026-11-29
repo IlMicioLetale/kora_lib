@@ -39,9 +39,6 @@ _G.exports = {
     kora_core = {
         getPlayerData = function() return player end,
     },
-    ["qb-inventory"] = {
-        HasItem = function(_, item) return inventory[item] == true end,
-    },
     kora_target = {
         addEntity = function(_, entity, options, distance)
             targetRegistrations[#targetRegistrations + 1] = { kind = 'entity', value = entity, options = options, distance = distance }
@@ -61,6 +58,9 @@ _G.exports = {
         end,
     },
 }
+
+Kora.bridge = Kora.bridge or {}
+Kora.bridge.hasItem = function(item) return inventory[item] == true end
 
 local function newZone(options)
     return {
@@ -138,18 +138,18 @@ end)
 
 harness.test('opening options with the same item checks inventory once', function()
     reset()
-    local hasItem = exports['qb-inventory'].HasItem
+    local hasItem = Kora.bridge.hasItem
     local calls = 0
-    exports['qb-inventory'].HasItem = function(_, item)
+    Kora.bridge.hasItem = function(item)
         calls = calls + 1
-        return hasItem(_, item)
+        return hasItem(item)
     end
 
     Kora.interact.open({
         { label = 'First key action', item = 'key' },
         { label = 'Second key action', item = 'key' },
     })
-    exports['qb-inventory'].HasItem = hasItem
+    Kora.bridge.hasItem = hasItem
 
     harness.assertEqual(calls, 1, 'a selector opening should cache repeated item availability checks')
 end)

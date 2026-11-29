@@ -22,6 +22,7 @@ Config.Bridge = {
     doorlock = 'kora_doorlock',
     fuel = 'kora_fuel',
     helptext = 'kora_lib',
+    inventory = 'kora_inventory',
     notify = 'kora_lib',
     vehiclekeys = 'kora_vehiclekeys',
 }
@@ -40,6 +41,7 @@ The loaded provider defines the available functions for its area and realm. Curr
 - Doorlock, client/server: door lookup and state functions
 - Fuel, client: fuel and electric vehicle functions
 - Help text, client: `showHelpText`, `updateHelpText`, `hideHelpText`
+- Inventory, server: `hasItem(src, item, amount?)`, `canAddItem(src, item, amount)`, `addItem(src, item, amount, slot?, info?, reason?)`, `removeItem(src, item, amount, slot?, reason?)`, `setItemInfo(src, item, info, slot)`, `getFreeWeight(src)`, `createInventory(id)`; client: `hasItem(item, amount?)`, `imageUrl(name)`. Signatures follow qb-inventory so call sites swap one for one. The `kora_inventory` provider (default) calls the `qb-inventory` exports that kora_inventory provides and works with any resource exposing them; it passes the calling resource's name as the default `reason` so the item-creation audit log still names the real caller. `ox_inventory` is the ox adapter (`reason` is ignored, `info` maps to metadata). Other inventories (for example qs-inventory) have no provider; add one under `modules/bridge/modules/inventory/<name>/` after checking that inventory's exports.
 - Notify, client: `sendNotify(payload)`; server: `sendNotify(source, payload)`
 - Vehicle keys, server: `giveKeys`, `removeKeys`, `hasKeys`
 

@@ -52,9 +52,7 @@ local function playerData()
 end
 
 local function hasItem(item)
-    local ok, result = pcall(function()
-        return exports["qb-inventory"]:HasItem(item)
-    end)
+    local ok, result = pcall(Kora.bridge.hasItem, item)
 
     return ok and result == true
 end
