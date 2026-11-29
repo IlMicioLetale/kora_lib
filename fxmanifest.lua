@@ -106,7 +106,7 @@ shared_scripts {
 -- local/resources must load before every other local/ module: callback and events call
 -- Kora.resources.registry()/serverRegistry() at load time. A `local/**/client.lua` glob would sort
 -- "resources" after them alphabetically, so local/ is listed explicitly; add new local/ modules here, after resources.
--- modules/bridge/compat/{qb/ui,misc}/* load after the explicit modules client list (they call Kora.nui.*/Kora.minigames.* directly) and before
+-- modules/bridge/compat/qb/ui/* load after the explicit modules client list (they call Kora.nui.*/Kora.minigames.* directly) and before
 -- finalise. Calling those modules directly, not via exports.kora_lib, keeps GetInvokingResource() pointing at
 -- the real external caller.
 client_scripts {
