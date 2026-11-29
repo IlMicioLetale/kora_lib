@@ -26,3 +26,18 @@ end
 function Kora.notify.sendToAll(payload)
     Kora.notify.send(-1, payload)
 end
+
+---Builds a notify function that always sends with the same title and a default type.
+---Replaces the per-file `local function notify(src, message, kind)` wrappers.
+---@param title string|fun(): string|nil Fixed title, or a function resolved on every send.
+---@param defaultType? string Used when the returned function is called without a type.
+---@return fun(src: integer, message: string, kind?: string)
+function Kora.notify.scope(title, defaultType)
+    return function(src, message, kind)
+        if type(title) == 'function' then
+            Kora.notify.send(src, { title = title(), message = message, type = kind or defaultType })
+        else
+            Kora.notify.send(src, { title = title, message = message, type = kind or defaultType })
+        end
+    end
+end
