@@ -68,7 +68,7 @@ snapshots, and emits an info record through the common renderer. The ring holds
 exposed through an unrestricted network query.
 
 Only legacy `event` calls mirror to Discord. Configure a **server-only**
-`kora_lib_log_webhook`; `kora_core_log_webhook`, `qblib_log_webhook`, then `qbcore_log_webhook`, remain
+`kora_lib_log_webhook`; `kora_core_log_webhook` then `qbcore_log_webhook` remain as legacy fallbacks
 fallbacks. Delivery is asynchronous, best effort, capped at 2,000 bytes and has
 mention parsing disabled. Never use `setr` for a webhook or credential.
 `Core.logging.logEvent`, core exports and the local `qb-log` compatibility event

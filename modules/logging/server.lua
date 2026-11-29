@@ -65,10 +65,10 @@ function Kora.logging.event(category, src, data)
     end)
     counts[category] = (counts[category] or 0) + 1
 
-    -- 'qblib_log_webhook' and 'qbcore_log_webhook' are legacy fallbacks.
+    -- 'qbcore_log_webhook' is the only remaining legacy fallback.
     local url = GetConvar('kora_lib_log_webhook', '')
     if url == '' then
-        url = GetConvar('kora_core_log_webhook', GetConvar('qblib_log_webhook', GetConvar('qbcore_log_webhook', '')))
+        url = GetConvar('kora_core_log_webhook', GetConvar('qbcore_log_webhook', ''))
     end
     if url ~= '' then
         local resource = GetInvokingResource() or GetCurrentResourceName()

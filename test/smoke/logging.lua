@@ -163,8 +163,8 @@ harness.test("event() prefers kora_lib_log_webhook, then kora_core_log_webhook",
     harness.assertEqual(httpRequests[1].url, "https://example.invalid/webhook", "the kora_lib_ name wins")
 end)
 
-harness.test('all historical webhook names remain supported without resource changes', function()
-    for _, name in ipairs({ 'kora_lib_log_webhook', 'kora_core_log_webhook', 'qblib_log_webhook', 'qbcore_log_webhook' }) do
+harness.test('historical webhook names remain supported without resource changes', function()
+    for _, name in ipairs({ 'kora_lib_log_webhook', 'kora_core_log_webhook', 'qbcore_log_webhook' }) do
         convars = { [name] = 'https://legacy.invalid/' .. name }
         httpRequests = {}
         Kora.logging.event('admin', 0, {})

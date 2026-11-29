@@ -4,7 +4,6 @@ return function(library)
     local isServer = serverFlag == true or serverFlag == 1
     local MARKER = '__koraLibConfigDescriptor'
     local STORAGE_MARKER = '__koraLibConfigType'
-    local LEGACY_STORAGE_MARKER = '__qblibConfigType'
     local config = {}
     local state
     local changeHandlers = {}
@@ -408,7 +407,7 @@ return function(library)
 
     local function decodeStorage(value)
         if type(value) ~= 'table' then return value end
-        local marker = rawget(value, STORAGE_MARKER) or rawget(value, LEGACY_STORAGE_MARKER)
+        local marker = rawget(value, STORAGE_MARKER)
         if marker == 'nil' then return nil end
         if marker == 'vector2' or marker == 'vector3' or marker == 'vector4' then
             local constructor = rawget(_G, marker)
@@ -420,7 +419,7 @@ return function(library)
         end
         local out = {}
         for key, child in pairs(value) do
-            if key ~= STORAGE_MARKER and key ~= LEGACY_STORAGE_MARKER then out[key] = decodeStorage(child) end
+            if key ~= STORAGE_MARKER then out[key] = decodeStorage(child) end
         end
         return out
     end
