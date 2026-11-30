@@ -1,5 +1,5 @@
 local API_BASE = 'https://discord.com/api/v10'
-local USER_AGENT = 'DiscordBot (https://github.com/qbcore2/kora_lib, 1.0.0)'
+local USER_AGENT = 'DiscordBot (https://github.com/KoraFiveM/kora_lib, 1.0.0)'
 local MAX_RATE_LIMIT_RETRIES = 1
 
 local function getConvar(name, default)

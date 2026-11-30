@@ -684,7 +684,7 @@ Cross-cutting release gates:
    tested. For literal parity, `diff -qr` should be empty except manifest
    metadata/branding changes that do not affect runtime.
 2. Enumerate direct exports in client and server and compare to section 2.
-3. Run kora_lib's full smoke suite and every qbcore2 consumer suite after adding
+3. Run kora_lib's full smoke suite and every Kora consumer suite after adding
    aliases/adapters; existing `Kora.*` contracts must remain unchanged.
 4. Add external black-box fixtures using only documented ox syntax—never
    loading kora_lib directly—including manifest eager imports.
