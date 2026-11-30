@@ -218,6 +218,11 @@ AddEventHandler('kora_lib:client:localeChanged', function()
     consumerLabels = {}
 end)
 
+local consumerName = GetCurrentResourceName()
+if GetResourceMetadata(consumerName, 'kora_ox_compat', 0) == 'yes' then
+    compileKoraFile('compat/ox_lib/init.lua')()
+end
+
 AddEventHandler(isServer and 'kora_lib:server:updated' or 'kora_lib:client:updated', function()
     consumerLabels = {}
     for name, paths in pairs(consumerModuleFiles) do

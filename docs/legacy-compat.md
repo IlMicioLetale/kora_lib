@@ -92,20 +92,19 @@ shared_script '@ox_lib/init.lua'
 client_script '@PolyZone/client.lua'
 ```
 
-`provide` cannot satisfy either import: FiveM resolves `@resource/file` by the
-actual started resource name. In that case, start the matching kora_lib-backed
-compatibility resource after `kora_lib` and before the importing resource. The
-installed folder must therefore retain the exact `ox_lib` or `PolyZone` resource
-name from the importing manifest; do not rename it to a project-specific name.
-The optional `ox_lib` resource provides the complete pinned
-[ox_lib 3.39.0 surface](./migration/ox-lib.md); `PolyZone`
-targets PolyZone 2.6.2 and provides `client.lua`, BoxZone, CircleZone,
+`provide` cannot satisfy a hard-coded `@resource/file` import: FiveM resolves
+that by the actual resource name. For `@ox_lib/init.lua`, kora_lib's boot
+patcher rewrites the manifest to `@kora_lib/init.lua` and hosts the pinned
+[ox_lib 3.39.0 surface](./migration/ox-lib.md) itself. Do not start a second
+resource named `ox_lib`. `@PolyZone/...` still needs the PolyZone wrapper,
+started after `kora_lib`, and that folder must keep the name `PolyZone`.
+The PolyZone wrapper targets PolyZone 2.6.2 and provides `client.lua`, BoxZone, CircleZone,
 EntityZone, and ComboZone over kora_lib's zone engine. Static shapes use
 `Kora.zones`; EntityZone uses model-local containment so it follows a moving or
 rotating entity without rebuilding grid entries. `destroy()`/`remove()` stops
 any transition or custom-point polling owned by that wrapper. Native kora_lib
 resources should use `Kora.nui` and `Kora.zones` directly; `Kora.ox` is private to
-the optional `ox_lib` bridge.
+the ox_lib surface hosted in kora_lib.
 
 ### PolyZone bridge coverage
 
@@ -145,18 +144,17 @@ For example, add only the wrapper your installed resource needs:
 
 ```cfg
 ensure kora_lib
-ensure ox_lib  # only for @ox_lib/... imports or ox_lib API callers
+# @ox_lib/... imports are rewritten by kora_lib. Do not ensure ox_lib.
 
-# or:
-ensure kora_lib
-ensure PolyZone # only for @PolyZone/... imports
+# or, only for @PolyZone/... imports:
+ensure PolyZone
 ```
 
-Do not enable either line pre-emptively. Keep the importing resource after its
+Do not ensure PolyZone pre-emptively. Keep the importing resource after that
 wrapper, and remove the wrapper again once the final consumer has migrated to
-the native `Kora` API. Default configurations must use explicit resource lines,
-not broad `ensure [test]` or `ensure [compat]` group starts, because those
-groups can also start optional wrappers.
+the native `Kora` API. Default configurations must use an explicit resource line,
+not a broad `ensure [compat]` group start, because that group can also start
+unrelated resources.
 
 ### Verify an optional wrapper
 

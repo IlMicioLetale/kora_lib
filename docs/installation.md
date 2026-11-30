@@ -88,39 +88,37 @@ kora_lib's manifest also declares `kora_theme` as a dependency, so FiveM will re
 
 ## Optional legacy manifest imports
 
-New kora_lib resources need neither `ox_lib` nor `PolyZone`; use the public
-`Kora.nui` and `Kora.zones` APIs directly. `Kora.ox` is the private bridge behind
-the optional `ox_lib` resource. Do not ensure either compatibility resource by
-default.
+New kora_lib resources need neither a separate `ox_lib` resource nor `PolyZone`.
+Use the public `Kora.nui` and `Kora.zones` APIs directly. `Kora.ox` is the private
+bridge behind the ox_lib surface that kora_lib now hosts. Do not ensure a
+resource named `ox_lib`, and do not ensure `PolyZone` unless a manifest still
+imports `@PolyZone/...`.
 
 | Consumer situation | Start |
 | --- | --- |
 | New resource using `Kora.*` | `kora_theme`, then `kora_lib` |
-| Legacy resource with a normal `dependency 'qb-menu'`-style dependency | `kora_theme`, then `kora_lib`; its `provide` identity is enough |
-| Legacy manifest imports `@ox_lib/...` | `kora_theme`, `kora_lib`, then the optional resource named `ox_lib` |
+| Legacy resource with `dependency 'ox_lib'` or `@ox_lib/...` | `kora_theme`, then `kora_lib`. The patcher rewrites those lines. There is no `ox_lib` resource. |
+| Legacy manifest imports `@ox_lib/...` | `kora_theme`, then `kora_lib` before that resource. The patcher rewrites the import. |
 | Legacy manifest imports `@PolyZone/...` | `kora_theme`, `kora_lib`, then the optional resource named `PolyZone` |
 
-An older resource can hard-code a file import such as
-`@ox_lib/init.lua` or `@PolyZone/BoxZone.lua` in its manifest. `provide` cannot
-satisfy that kind of import: FiveM needs a real, started resource with the exact
-name. Only then install the matching kora_lib-backed wrapper and start it after
-`kora_lib`, before that legacy consumer:
+`provide` cannot satisfy a hard-coded `@resource/file` import. For `@ox_lib/init.lua`,
+kora_lib rewrites the manifest to `@kora_lib/init.lua` and marks the resource with
+`kora_ox_compat 'yes'`. Put `ensure kora_lib` above other `ensure` lines so the
+rewrite happens before those resources start. A resource that still imports
+`@PolyZone/BoxZone.lua` still needs the PolyZone wrapper, started after `kora_lib`:
 
 ```cfg
 ensure kora_theme
 ensure kora_lib
-ensure ox_lib   # only for @ox_lib/... imports
 
-# Or, for @PolyZone/... imports:
+# Only for @PolyZone/... imports:
 # ensure PolyZone
 ```
 
-Keep the wrapper folder name exactly `ox_lib` or `PolyZone`, matching the
-consumer's manifest. Remove it again after the final legacy import is migrated.
-The [legacy compatibility guide](./legacy-compat.md) lists the
-provided surfaces and PolyZone import order. Do not substitute broad
-`ensure [test]` or `ensure [compat]` group starts for these explicit lines:
-either group can start optional wrappers alongside unrelated resources.
+Keep the PolyZone folder name exactly `PolyZone`. Remove it after the last
+legacy import is migrated. The [legacy compatibility guide](./legacy-compat.md)
+lists the provided surfaces and PolyZone import order. Do not substitute a broad
+`ensure [compat]` group start for that explicit line.
 
 
 ## Choose the native API
@@ -137,7 +135,7 @@ unchanged legacy contract.
 | A valuable server-side action | [`Kora.actions`](./api/actions.md) or a server-validated callback |
 
 `Kora.ox` is not a native UI API: it is the owner-aware internal provider used
-only by the optional `ox_lib` compatibility resource.
+only by the ox_lib surface hosted in kora_lib.
 
 
 ## Verify the installation

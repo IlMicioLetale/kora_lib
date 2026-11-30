@@ -58,7 +58,7 @@ Use [Kora.logging](modules/logging/docs.md) for server/client diagnostics, optio
 
 ## Compatibility
 
-kora_lib `provide`s `qb-menu`, `qb-input`, `progressbar`, `qb-radialmenu`, `qb-minigames` and `screenshot-basic` and registers their public exports, so scripts written for those resources run unchanged. Scripts that import `@ox_lib/...` or `@PolyZone/...` need the separate `ox_lib` / `PolyZone` shim resources (start them after kora_lib, only when such an import exists). See [Legacy compatibility](docs/legacy-compat.md).
+kora_lib `provide`s `qb-menu`, `qb-input`, `progressbar`, `qb-radialmenu`, `qb-minigames`, `screenshot-basic` and `ox_lib`, and registers their public exports, so scripts written for those resources run unchanged. A manifest that imports `@ox_lib/init.lua` is rewritten to `@kora_lib/init.lua` when kora_lib starts. Do not also start a resource named `ox_lib`. Scripts that import `@PolyZone/...` still need the separate PolyZone shim, started after kora_lib. See [Legacy compatibility](docs/legacy-compat.md).
 
 ## Development
 
