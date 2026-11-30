@@ -340,10 +340,15 @@ local function openRegisteredRadial()
 
     isOpen = true
     TriggerEvent("qb-radialmenu:client:onRadialmenuOpen")
-    local result = Citizen.Await(Kora.nui.openRadialMenu(items))
+    -- A failed await must not leave the wheel locked shut until the next restart.
+    local ok, result = pcall(function() return Citizen.Await(Kora.nui.openRadialMenu(items)) end)
     isOpen = false
     TriggerEvent("qb-radialmenu:client:onRadialmenuClose")
 
+    if not ok then
+        Kora.logging.warn('lib.client.diagnostic', ('[kora_lib:radialmenu] %s'):format(tostring(result)))
+        return
+    end
     if not result or result.cancelled then return end
 
     local option = leafById[result.selectedId]

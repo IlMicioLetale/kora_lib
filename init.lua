@@ -78,10 +78,29 @@ local function getConfigModule()
     return configModule
 end
 
+-- initiate.lua owns isCallable inside kora_lib itself; a consumer gets its own copy of that
+-- check plus the shared provideExport implementation, run against a private `Kora.compat`.
+local function isCallable(value, seen)
+    if type(value) == 'function' then return true end
+    if type(value) ~= 'table' then return false end
+    if type(rawget(value, '__cfx_functionReference')) == 'string' then return true end
+
+    seen = seen or {}
+    if seen[value] then return false end
+    seen[value] = true
+    local mt = getmetatable(value)
+    return type(mt) == 'table' and isCallable(mt.__call, seen)
+end
+
 local function getCompatModule()
     if compatModule then return compatModule end
-    local path = 'compat/provider.lua'
-    compatModule = compileKoraFile(path)()()
+    local path = 'modules/bridge/compat/shared/provide_export.lua'
+    local source = assert(LoadResourceFile('kora_lib', path), ('Unable to load @kora_lib/%s'):format(path))
+    compatModule = { isCallable = isCallable }
+    local env = setmetatable({ Kora = { compat = compatModule } }, { __index = _ENV })
+    local chunk, compileError = load(source, ('@@kora_lib/%s'):format(path), 't', env)
+    assert(chunk, compileError)
+    chunk()
     return compatModule
 end
 

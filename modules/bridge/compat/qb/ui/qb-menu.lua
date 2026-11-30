@@ -1,11 +1,26 @@
+-- Item icon -> image URL (or false). The shared-items lookup is a cross-resource export, so it is
+-- resolved once per icon and dropped whenever kora_core says the shared items changed.
+local imageCache = {}
+
 local function imageFor(item)
     if type(item.icon) ~= 'string' or item.icon == '' then return nil end
     if item.icon:find('://', 1, true) then return item.icon end
+    local cached = imageCache[item.icon]
+    if cached ~= nil then return cached or nil end
     local ok, definition = pcall(function() return exports.kora_core:getShared('items', item.icon) end)
     definition = ok and definition or nil
-    if definition and type(definition.imageUrl) == 'string' and definition.imageUrl ~= '' then return definition.imageUrl end
-    return nil
+    local url = definition and type(definition.imageUrl) == 'string' and definition.imageUrl ~= ''
+        and definition.imageUrl or false
+    imageCache[item.icon] = url
+    return url or nil
 end
+
+local function clearImageCache() imageCache = {} end
+RegisterNetEvent('QBCore:Client:OnSharedUpdate', clearImageCache)
+RegisterNetEvent('QBCore:Client:OnSharedUpdateMultiple', clearImageCache)
+AddEventHandler('onClientResourceStart', function(resource)
+    if resource == 'kora_core' then clearImageCache() end
+end)
 
 local function sorted(menu, sort, skipFirst)
     local copy = {}
