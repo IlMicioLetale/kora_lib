@@ -1,0 +1,12 @@
+# path:reason -- raw print/console output intentionally kept (read by the org CI print check).
+init.lua:console command or logger sink output by design
+fft_hooks.lua:console command or logger sink output by design
+modules/logging/shared.lua:console command or logger sink output by design
+modules/qa/client.lua:console command or logger sink output by design
+modules/qa/shared.lua:console command or logger sink output by design
+modules/qa/audit.lua:console command or logger sink output by design
+modules/editor/server.lua:console command or logger sink output by design
+modules/versioncheck/server.lua:console command or logger sink output by design
+modules/discord/server.lua:console command or logger sink output by design
+modules/lookup/server.lua:console command or logger sink output by design
+modules/prints/shared.lua:console command or logger sink output by design
