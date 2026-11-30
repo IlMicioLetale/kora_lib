@@ -55,9 +55,8 @@ Kora.nui = {
     end,
 }
 
+dofile(repoRoot .. 'modules/bridge/compat/shared/provide_export.lua')
 dofile(repoRoot .. 'modules/screenshot/client.lua')
-dofile(repoRoot .. 'compat/shared.lua')
-dofile(repoRoot .. 'compat/client/screenshot-basic.lua')
 
 harness.test('client capture resolves the NUI data URI', function()
     local result = Citizen.Await(Kora.screenshot.capture({ encoding = 'jpg', maxWidth = 1280 }))

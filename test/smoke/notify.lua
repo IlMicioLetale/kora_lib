@@ -40,6 +40,7 @@ dofile(repoRoot .. "modules/notify/shared.lua")
 dofile(repoRoot .. "modules/notify/client.lua")
 
 local clientNotifySend = Kora.notify.send
+local clientNotifyScope = Kora.notify.scope
 
 dofile(repoRoot .. "modules/notify/server.lua")
 
@@ -252,6 +253,51 @@ harness.test("server send uses the third-party client event when configured", fu
     harness.assertEqual(#thirdPartyClientPayloads, 1, "the third-party client event should have fired once")
     harness.assertTrue(lastNui == nil, "the NUI path should be skipped when third-party notify is on")
 
+    Config.third_party_notify = false
+end)
+
+harness.test("scope sends with a fixed title and falls back to the default type", function()
+    -- The server file replaced Kora.notify.send above; scope calls whatever is installed.
+    local serverSend = Kora.notify.send
+    Kora.notify.send = clientNotifySend
+    Config.third_party_notify = true
+    thirdPartyClientPayloads = {}
+    local notify = clientNotifyScope("Garage", "error")
+    notify("no keys")
+    notify("saved", "success")
+    Kora.notify.send = serverSend
+    harness.assertEqual(thirdPartyClientPayloads[1].title, "Garage")
+    harness.assertEqual(thirdPartyClientPayloads[1].type, "error", "default type applies")
+    harness.assertEqual(thirdPartyClientPayloads[2].type, "success", "explicit type wins")
+    harness.assertEqual(thirdPartyClientPayloads[2].message, "saved")
+    Config.third_party_notify = false
+end)
+
+harness.test("scope resolves a function title on every send", function()
+    local serverSend = Kora.notify.send
+    Kora.notify.send = clientNotifySend
+    Config.third_party_notify = true
+    thirdPartyClientPayloads = {}
+    local label = "one"
+    local notify = clientNotifyScope(function() return label end, "info")
+    notify("a")
+    label = "two"
+    notify("b")
+    Kora.notify.send = serverSend
+    harness.assertEqual(thirdPartyClientPayloads[1].title, "one")
+    harness.assertEqual(thirdPartyClientPayloads[2].title, "two")
+    Config.third_party_notify = false
+end)
+
+harness.test("server scope takes the target first", function()
+    Config.third_party_notify = true
+    lastNui = nil
+    thirdPartyClientPayloads = {}
+    local notify = Kora.notify.scope("Crafting", "error")
+    notify(mocks.SOURCE, "missing items")
+    harness.assertEqual(#thirdPartyClientPayloads, 1)
+    harness.assertEqual(thirdPartyClientPayloads[1].title, "Crafting")
+    harness.assertEqual(thirdPartyClientPayloads[1].type, "error")
     Config.third_party_notify = false
 end)
 

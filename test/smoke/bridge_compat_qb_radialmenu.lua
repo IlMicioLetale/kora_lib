@@ -35,7 +35,7 @@ Kora.keybind = {
     end,
 }
 
-dofile(repoRoot .. "compat/shared.lua")
+dofile(repoRoot .. "modules/bridge/compat/shared/provide_export.lua")
 
 local playerJob = { name = nil, onduty = false }
 local playerMetadata = {}
@@ -90,7 +90,7 @@ _G.GetEntitySpeed = function() return vehicleState.speed end
 _G.SetPedIntoVehicle = function() end
 _G.SetVehicleOnGroundProperly = function() end
 
-dofile(repoRoot .. "compat/client/qb-radialmenu.lua")
+dofile(repoRoot .. "modules/bridge/compat/qb/ui/qb-radialmenu.lua")
 
 local function getExport(providedResource, exportName)
     local handlers = net.eventHandlers[("__cfx_export_%s_%s"):format(providedResource, exportName)]
@@ -490,6 +490,24 @@ harness.test("onRadialmenuOpen and onRadialmenuClose fire around the wheel", fun
     net.eventHandlers["qb-radialmenu:client:onRadialmenuClose"] = nil
 end)
 
+harness.test("a failing wheel await still resets isOpen so the wheel can open again", function()
+    local id = AddOption({ title = "Fragile" })
+    local realOpen = Kora.nui.openRadialMenu
+    local closes = 0
+    net.eventHandlers["qb-radialmenu:client:onRadialmenuClose"] = { function() closes = closes + 1 end }
+    Kora.nui.openRadialMenu = function() error("nui exploded") end
+    local ok = pcall(openRadial)
+    harness.assertTrue(ok, "the failure must be contained")
+    harness.assertEqual(closes, 1, "the close event still fires")
+    Kora.nui.openRadialMenu = realOpen
+    sentItems = nil
+    nextRadialResult = { cancelled = true }
+    openRadial()
+    harness.assertTrue(sentItems ~= nil, "the wheel opens again after the failure")
+    RemoveOption(id)
+    net.eventHandlers["qb-radialmenu:client:onRadialmenuClose"] = nil
+end)
+
 harness.test("changeSeat is refused while HasHarness is true", function()
     local seated = 0
     _G.SetPedIntoVehicle = function() seated = seated + 1 end
@@ -506,4 +524,4 @@ harness.test("changeSeat is refused while HasHarness is true", function()
     _G.exports["qb-smallresources"] = nil
 end)
 
-harness.report("compat_qb_radialmenu")
+harness.report("bridge_compat_qb_radialmenu")

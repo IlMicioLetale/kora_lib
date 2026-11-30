@@ -42,7 +42,7 @@
 ---@field timeout? integer Server-only request timeout in milliseconds; must be greater than 1000.
 
 ---@class KoraRegistrationOptions
----@field rateLimit? KoraRateLimit|false Client-to-server registrations only; omitted/false is unlimited.
+---@field rateLimit? KoraRateLimit|false Client-to-server registrations only; omitted uses Config.guard.defaultRateLimit (120 per 10 s), false is unlimited.
 
 ---@class KoraResourcesRegistry
 ---@field track fun(resource: string, id: any)
@@ -1015,10 +1015,11 @@
 ---@field doorlock string Provider folder name, such as 'kora_doorlock'. [live]
 ---@field fuel string Provider folder name, such as 'kora_fuel'. [live]
 ---@field helptext string Provider folder name, such as 'kora_lib'. [live]
+---@field inventory string Provider folder name: 'kora_inventory' or 'ox_inventory'. [live]
 ---@field notify string Provider folder name, such as 'kora_lib'. [live]
 ---@field vehiclekeys string Provider folder name, such as 'kora_vehiclekeys'. [live]
 
----@alias KoraBridgeArea 'banking'|'bossmenu'|'clothing'|'dispatch'|'doorlock'|'fuel'|'helptext'|'notify'|'vehiclekeys'
+---@alias KoraBridgeArea 'banking'|'bossmenu'|'clothing'|'dispatch'|'doorlock'|'fuel'|'helptext'|'inventory'|'notify'|'vehiclekeys'
 
 ---@class KoraBridgeBankingAdapter
 ---@field addSocietyMoney fun(name:string, amount:number, reason?:string):boolean [server]
@@ -1150,6 +1151,7 @@
 ---@field drawing KoraLibDrawing
 ---@field entities KoraLibEntities
 ---@field freecam KoraLibFreecam
+---@field guard KoraLibGuard
 ---@field events KoraLibEvents
 ---@field fx KoraLibFx
 ---@field interact KoraLibInteract
@@ -1377,6 +1379,16 @@
 ---@field removeRole fun(id: integer|string, role: string, callback?: KoraDiscordCallback, auditReason?: string): boolean [server]
 ---@field syncRoles fun(callback?: fun(ok: boolean, result: any)): boolean [server]
 
+---@class KoraLibGuard
+---@field rate fun(src: integer, key: string, max: integer, windowMs: integer): boolean, string? [server]
+---@field amount fun(value: any, opts?: {min?: number, max?: number, integer?: boolean}): number?, string? [server]
+---@field string fun(value: any, opts?: {min?: integer, max?: integer, pattern?: string}): string?, string? [server]
+---@field player fun(src: integer, target: any, opts?: {maxDistance?: number|false, allowSelf?: boolean}): integer?, string? [server]
+---@field near fun(src: integer, coords: KoraCoords, radius?: number): boolean, string? [server]
+---@field job fun(src: integer, opts: {names?: string[], types?: string[], onduty?: boolean, minGrade?: integer}): boolean, string? [server]
+---@field busy fun(src: integer, key: string): (fun())? [server]
+---@field violation fun(src: integer, code: string, detail?: string) [server]
+
 ---@class KoraLibDistance
 ---@field player fun(srcOrCoords: integer|KoraCoords, coordsOrDistance?: KoraCoords|number, distance?: number): boolean [client/server]
 ---@field playerNearAny fun(src: integer, list: any[], opts: {radius?: number, coordsOf: fun(entry: any): KoraCoords}): boolean, any [server]
@@ -1471,6 +1483,7 @@
 ---@class KoraLibNotify
 ---@field send fun(payloadOrSource: KoraNotifyPayload|integer, payload?: KoraNotifyPayload) [client/server]
 ---@field sendToAll fun(payload: KoraNotifyPayload) [server]
+---@field scope fun(title: string|fun(): string|nil, defaultType?: string): fun(...) [client: (message, kind?) / server: (src, message, kind?)]
 ---@field assert fun(payload: KoraNotifyPayload) [shared]
 ---@field withDefaults fun(payload: KoraNotifyPayload): KoraNotifyPayload [shared]
 ---@field normalizeType fun(notifyType: any): any [shared]

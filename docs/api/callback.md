@@ -205,7 +205,7 @@ Answers client requests: registers `handler` to run when a client calls `Kora.ca
 | --- | --- | --- |
 | `name` | string | Callback name (1–128 bytes). |
 | `handler` | fun(src: integer, ...: any): any | Called with the triggering player's server id, followed by the arguments the client sent. Every value it returns is sent back, so a handler can `return false, 'reason'` and the caller gets both. |
-| `opts.rateLimit?` | &#123; max: integer, window: integer &#125; \| false | Optional per-player, per-callback sliding window. `max` is 1–10000 requests per `window` of 1–86400000 milliseconds. Omitted or `false` means unlimited. |
+| `opts.rateLimit?` | &#123; max: integer, window: integer &#125; \| false | Optional per-player, per-callback sliding window. `max` is 1–10000 requests per `window` of 1–86400000 milliseconds. Omitted uses `Config.guard.defaultRateLimit` (120 per 10 seconds per player by default). `false` means unlimited. `Config.guard.rateLimits = false` turns the default off for every registration. |
 | `opts.replace?` | boolean | Explicitly allow replacing another resource's callback without a collision warning. |
 
 **Returns**
@@ -363,10 +363,10 @@ Registers `handler` to run when a client calls `Kora.callback.trigger(name, ...)
 ###### Parameters
 - `name: string` — Logical callback name (1–128 bytes).
 - `handler: fun(src: integer, ...: any): any` — Called with the triggering player's server ID, followed by whatever arguments the client sent. Every value it returns resolves the client's promise — a handler can `return false, 'reason'` and the caller gets both values back.
-- `opts.rateLimit: { max: 1–10000 integer, window: 1–86400000 integer } | false | nil`
+- `opts.rateLimit: { max: 1–10000 integer, window: 1–86400000 integer } | false | nil`. When nil, `Config.guard.defaultRateLimit` applies (120 per 10 s); `false` opts out.
 - `opts.replace: boolean` explicitly allows replacing another resource's callback without a collision warning.
   — optional per-player, per-callback sliding window in milliseconds.
-  Omitted/`false` remains unlimited. This option only applies to server
+  Omitted uses the default; `false` remains unlimited. This option only applies to server
   registrations that receive client requests.
 
 Token and callback resolution happen before quota is consumed. An

@@ -43,8 +43,8 @@ Kora.keybind = { add = function(options)
     return { remove = function() return true end }
 end }
 
-dofile(repoRoot .. "compat/shared.lua")
-dofile(repoRoot .. "compat/client/qb-menu.lua")
+dofile(repoRoot .. "modules/bridge/compat/shared/provide_export.lua")
+dofile(repoRoot .. "modules/bridge/compat/qb/ui/qb-menu.lua")
 
 local function getExport(providedResource, exportName)
     local handlers = net.eventHandlers[("__cfx_export_%s_%s"):format(providedResource, exportName)]
@@ -218,10 +218,34 @@ end)
 
 harness.test("an icon naming a shared item with a real imageUrl is used directly", function()
     sharedItems = { bread = { name = "bread", image = "bread.png", imageUrl = "https://example.com/bread.png" } }
+    net.fire("QBCore:Client:OnSharedUpdate") -- the shared items changed, so the cached lookup is dropped
     nextMenuResult = { cancelled = true }
     openMenu({ { header = "Eat Bread", icon = "bread" } })
 
     harness.assertEqual(sentItems[1].image, "https://example.com/bread.png", "a real imageUrl should be used as-is")
+end)
+
+harness.test("the shared-items lookup is cached per icon until kora_core reports a change", function()
+    local lookups = 0
+    sharedItems = { water = { name = "water", imageUrl = "https://example.com/water.png" } }
+    local realGetShared = exports.kora_core.getShared
+    exports.kora_core.getShared = function(self, ...) lookups = lookups + 1 return realGetShared(self, ...) end
+    net.fire("QBCore:Client:OnSharedUpdateMultiple")
+    nextMenuResult = { cancelled = true }
+
+    local menu = {}
+    for i = 1, 30 do menu[i] = { header = "Water " .. i, icon = "water" } end
+    openMenu(menu)
+    openMenu(menu)
+    harness.assertEqual(lookups, 1, "one export call per distinct icon, not per item per open")
+    harness.assertEqual(sentItems[30].image, "https://example.com/water.png")
+
+    sharedItems = { water = { name = "water", imageUrl = "https://example.com/water2.png" } }
+    net.fire("QBCore:Client:OnSharedUpdate")
+    openMenu({ { header = "Water", icon = "water" } })
+    harness.assertEqual(lookups, 2, "a shared update clears the cache")
+    harness.assertEqual(sentItems[1].image, "https://example.com/water2.png")
+    exports.kora_core.getShared = realGetShared
 end)
 
 harness.test("the export path consumes Kora.nui.openMenu's already-settled result directly", function()
@@ -268,4 +292,4 @@ harness.test("menuClosed fires only on a user close, not after a programmatic cl
     net.eventHandlers["qb-menu:client:menuClosed"] = nil
 end)
 
-harness.report("compat_qb_menu")
+harness.report("bridge_compat_qb_menu")

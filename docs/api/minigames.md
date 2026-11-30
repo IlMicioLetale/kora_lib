@@ -471,7 +471,7 @@ Authorizations are single-start capabilities. Failed or cancelled sessions do no
 0–1 motion formula used by both the renderer and server validation.
 
 ### Legacy compat
-`compat/client/qb-minigames.lua` keeps scripts written against the real `github.com/qbcore-fivem/qb-minigames` resource working unmodified via `provide 'qb-minigames'` plus the same `__cfx_export_` identity-hijack `compat/client/qb-menu.lua` uses. Mapping table:
+`modules/bridge/compat/qb/ui/qb-minigames.lua` keeps scripts written against the real `github.com/qbcore-fivem/qb-minigames` resource working unmodified via `provide 'qb-minigames'` plus the same `__cfx_export_` identity-hijack `modules/bridge/compat/qb/ui/qb-menu.lua` uses. Mapping table:
 
 | `exports['qb-minigames']:...` | Maps to | Notes |
 |---|---|---|

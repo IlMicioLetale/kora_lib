@@ -173,6 +173,10 @@ if exports then
     exports('requestScreenshotUpload', Kora.screenshot.requestScreenshotUpload)
 end
 
+-- `provide 'screenshot-basic'` only satisfies dependencies; these make exports['screenshot-basic'] resolve here.
+Kora.compat.provideExport('screenshot-basic', 'requestScreenshot', Kora.screenshot.requestScreenshot)
+Kora.compat.provideExport('screenshot-basic', 'requestScreenshotUpload', Kora.screenshot.requestScreenshotUpload)
+
 local function sendLatentScreenshot(token, options, timeout)
     beginCapture(options, timeout):next(function(dataUri)
         if type(dataUri) ~= 'string' or dataUri == '' then

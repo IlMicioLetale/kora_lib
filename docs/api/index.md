@@ -20,6 +20,7 @@ sidebar_position: 1
 | [Controls](./controls.md) | `Kora.controls` | client |
 | [Discord](./discord.md) | `Kora.discord` | server |
 | [DistanceCheck](./distancecheck.md) | `Kora.distance` | client, server |
+| [Guard](./guard.md) | `Kora.guard` | server |
 | [Drawing](./drawing.md) | `Kora.drawing` | client |
 | [Editor](./editor.md) | `Kora.editor` | server |
 | [Entities](./entities.md) | `Kora.entities` | client, server |

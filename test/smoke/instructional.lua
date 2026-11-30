@@ -20,7 +20,7 @@ end
 
 dofile(repoRoot .. 'build/initiate.lua')
 dofile(repoRoot .. 'modules/logging/shared.lua')
-dofile(repoRoot .. 'compat/shared.lua')
+dofile(repoRoot .. 'modules/bridge/compat/shared/provide_export.lua')
 dofile(repoRoot .. 'local/resources/client.lua')
 Kora.nui = { send = function(action, data) sent[#sent + 1] = { action = action, data = data } end }
 dofile(arg[1] or repoRoot .. 'modules/instructional/client.lua')

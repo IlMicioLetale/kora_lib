@@ -232,6 +232,8 @@ local function registerKoraLibConfig()
     end
     local discord = Config.discord
     Config.discord = nil
+    local guard = Config.guard
+    Config.guard = nil
     if type(Config.notify) == 'table' then
         Config.notify.defaultType = bridge.enum(Config.notify.defaultType, {
             live = true,
@@ -255,6 +257,9 @@ local function registerKoraLibConfig()
     if type(discord) == 'table' then
         Config.discord = discord
         bridge.extend({ discord = discord }, { scope = 'server' })
+    end
+    if type(guard) == 'table' then
+        Config.guard = guard
     end
 end
 

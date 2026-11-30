@@ -7,7 +7,7 @@ sidebar_position: 15
 
 kora_lib can replace several older standalone resources while consumers migrate to the native `Kora` APIs. Its manifest uses `provide` so dependency checks succeed, and its compatibility bridge registers exports under each legacy resource identity.
 
-Compatibility providers can use
+The shims live in `modules/bridge/compat/qb/ui/`. Compatibility providers can use
 `Kora.compat.provideExport(resourceName, exportName, callable)` in either realm.
 It registers the hidden CFX export event that `provide` alone does not create;
 the callable may be a Lua function or a FiveM funcref. Registration executes
