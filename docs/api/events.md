@@ -168,7 +168,7 @@ Registers `handler` to run when a client calls `Kora.events.trigger(name, ...)`.
 | --- | --- | --- |
 | `name` | string | Action name (1–128 bytes). |
 | `handler` | fun(src: integer, ...: any) | Called with the triggering player's server id, followed by the arguments the client sent. |
-| `opts.rateLimit?` | &#123; max: integer, window: integer &#125; \| false | Optional per-player, per-handler sliding window. `max` is 1–10000 events per `window` of 1–86400000 milliseconds. Omitted or `false` means unlimited. |
+| `opts.rateLimit?` | &#123; max: integer, window: integer &#125; \| false | Optional per-player, per-handler sliding window. `max` is 1–10000 events per `window` of 1–86400000 milliseconds. Omitted uses `Config.guard.defaultRateLimit` (120 per 10 seconds per player by default). `false` means unlimited. `Config.guard.rateLimits = false` turns the default off for every registration. |
 
 **Returns**
 

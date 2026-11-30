@@ -159,6 +159,25 @@ harness.test('server event rate limits use a sliding per-handler window', functi
     harness.assertEqual(calls, 3, 'an expired window should admit a new request')
 end)
 
+harness.test('registrations without a rateLimit get the default limit; false opts out', function()
+    local reported = 0
+    Kora.guard.violation = function() reported = reported + 1 end
+    local limited, free = 0, 0
+    Kora.events.register('smoke:default-limit', function() limited = limited + 1 end)
+    Kora.events.register('smoke:no-limit', function() free = free + 1 end, { rateLimit = false })
+
+    for _ = 1, 125 do
+        Kora.events.trigger('smoke:default-limit')
+        Kora.events.trigger('smoke:no-limit')
+    end
+
+    harness.assertEqual(limited, 120, 'the default allows 120 requests per window')
+    harness.assertEqual(free, 125, 'rateLimit=false keeps the handler unlimited')
+    harness.assertEqual(reported, 5, 'default-limit drops are reported as violations')
+    Kora.events.unregister('smoke:default-limit')
+    Kora.events.unregister('smoke:no-limit')
+end)
+
 harness.test('event rate buckets keep only quota-sized timestamp storage', function()
     Kora.events.register('smoke:ring-storage', function() end, {
         rateLimit = { max = 3, window = 1 },

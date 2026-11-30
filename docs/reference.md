@@ -50,6 +50,7 @@ Every public kora_lib namespace has a reference page under `docs/api/` (see the 
 | [Developer editors](./api/editor.md) | `/reference/editor/` | Developer zone-creator and placement commands |
 | [Entities module](./api/entities.md) | `/reference/entities/` | Local ped/object/vehicle spawning with scoped streaming |
 | [Effects module](./api/fx.md) | `/reference/fx/` | Particle and screen effects |
+| [Kora.guard](./api/guard.md) | `/reference/guard/` | Server-side request validation and violation handling |
 | [Freecam](./api/freecam.md) | `/reference/freecam/` | Owner-bound scripted free camera |
 | [Entity placement module](./api/placement.md) | `/reference/placement/` | In-world entity placement tool |
 | [Raycast module](./api/raycast.md) | `/reference/raycast/` | World-geometry raycasts |

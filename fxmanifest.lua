@@ -187,6 +187,7 @@ server_scripts {
     'modules/distancecheck/server.lua',
     'modules/editor/server.lua',
     'modules/entities/server.lua',
+    'modules/guard/server.lua',
     'modules/logging/server.lua',
     'modules/lookup/server.lua',
     'modules/minigames/server.lua',
