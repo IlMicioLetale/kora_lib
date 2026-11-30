@@ -1482,6 +1482,7 @@
 ---@class KoraLibNotify
 ---@field send fun(payloadOrSource: KoraNotifyPayload|integer, payload?: KoraNotifyPayload) [client/server]
 ---@field sendToAll fun(payload: KoraNotifyPayload) [server]
+---@field scope fun(title: string|fun(): string|nil, defaultType?: string): fun(...) [client: (message, kind?) / server: (src, message, kind?)]
 ---@field assert fun(payload: KoraNotifyPayload) [shared]
 ---@field withDefaults fun(payload: KoraNotifyPayload): KoraNotifyPayload [shared]
 ---@field normalizeType fun(notifyType: any): any [shared]

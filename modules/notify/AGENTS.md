@@ -7,6 +7,7 @@ Sends a title/message/duration notification to a player (or every connected play
 - `Kora.notify.send(payload)` (client) — Shows `payload` on the local player.
 - `Kora.notify.send(src, payload)` (server) — Pushes `payload` to `src` (or `-1` for every connected player) via `Kora.events.push`, which the client answers with its own `Kora.notify.send(payload)`.
 - `Kora.notify.sendToAll(payload)` (server) — `Kora.notify.send(-1, payload)`.
+- `Kora.notify.scope(title, defaultType)` (client/server) — Returns `fn(message, kind)` (client) or `fn(src, message, kind)` (server) that sends with a fixed title and a default type. `title` may be a function, resolved on every send, so `Kora.lang` follows a language change.
 - `Kora.notify.assert(payload)` (shared) — Validates a payload, raising an assertion error if malformed. Used internally by `send`, but exported for callers that want to validate before sending.
 - `Kora.notify.withDefaults(payload)` (shared) — Returns a copy with `duration`/`type`/`position` resolved from `Config.notify`.
 

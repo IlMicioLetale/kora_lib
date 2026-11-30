@@ -65,6 +65,29 @@ Kora.notify.send({ title = 'Saved', message = 'Your changes were saved.', durati
 Shows a success toast for four seconds.
 ```
 
+#### `Kora.notify.scope(title, defaultType)`
+
+Returns a function that sends notifications with a fixed title and a default type, replacing hand-written `notify` wrappers.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `title` | string \| function \| nil | Fixed title, or a function called on every send. Use a function for `Kora.lang` so a language change is picked up. |
+| `defaultType` | string? | Type used when the returned function is called without one. |
+
+**Returns**
+
+- **return** — `fun(message: string, kind?: string)`.
+
+**Example**
+
+```lua
+local notify = Kora.notify.scope(function() return Kora.lang('title') end, 'info')
+notify('Vehicle stored')
+notify('No free slot', 'error')
+```
+
 ## Server
 
 Sends a notification to one player or broadcasts one payload to all connected players. The receiving client applies its own configured defaults and renders the toast.
@@ -126,6 +149,18 @@ Kora.notify.sendToAll({ title = 'Restart', message = 'The server restarts in 10 
 
 ```text
 Every connected client receives the restart warning.
+```
+
+#### `Kora.notify.scope(title, defaultType)`
+
+Server version of the scoped notifier. The returned function takes the target player first: `fn(src, message, kind?)`.
+
+**Example**
+
+```lua
+local notify = Kora.notify.scope('Crafting', 'error')
+notify(src, 'Missing ingredients')
+notify(src, 'Crafted', 'success')
 ```
 
 ## Shared

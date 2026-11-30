@@ -54,6 +54,14 @@ logged and dropped, just like malformed payloads.
 ### `Kora.notify.sendToAll(payload)` — server
 Shorthand for `Kora.notify.send(-1, payload)`.
 
+### `Kora.notify.scope(title, defaultType)` — client/server
+Returns a notify function with a fixed title and default type, so a resource does not need its own `local function notify` wrapper.
+
+- client: `local notify = Kora.notify.scope('Garage', 'info')` then `notify('Saved')` or `notify('No keys', 'error')`.
+- server: the returned function takes the target first: `notify(src, 'Saved', 'success')`.
+- `title` may be a string, `nil`, or a function. A function is called on every send; use `function() return Kora.lang('title') end` so a language change is picked up.
+- `defaultType` is used when the call passes no type. Sending goes through `Kora.notify.send`, so validation and `Config.third_party_notify` behave exactly as before.
+
 ### `Kora.notify.assert(payload)` — shared
 Validates a payload, raising an assertion error if it's malformed (used internally by `send`, exported in case you want to validate before sending). Checks the *types* of `title`/`message`, not just their presence, and that `type`/`position` are recognised values.
 
