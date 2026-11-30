@@ -33,6 +33,7 @@ Provider functions are called directly, so their return values and errors pass t
 | `doorlock` | client/server | `getClosestDoor()`, `getDoorState(id)`, `pickClosestDoor()`, `setDoorState(id, state)`, `createDoor(raw)`, `registerDoorPolicy(id, callback)` |
 | `fuel` | client | `getFuel(vehicle)`, `setFuel(vehicle, level)`, `isElectricVehicle(vehicle)` |
 | `helptext` | client | `drawText(text, options?, owner?)`, `updateText(id, text, options?)`, `hideText(id)` |
+| `inventory` | server/client | server: `hasItem(src, item, amount?)`, `canAddItem(src, item, amount)`, `addItem(src, item, amount, slot?, info?, reason?)`, `removeItem(src, item, amount, slot?, reason?)`, `setItemInfo(src, item, info, slot)`, `getFreeWeight(src)`, `createInventory(id)`; client: `hasItem(item, amount?)`, `imageUrl(name)` |
 | `notify` | client/server | `sendNotify(payload)` / `sendNotify(source, payload)` |
 | `vehiclekeys` | server | `giveKeys(src, plate, allowWhenDisabled?)`, `removeKeys(src, plate)`, `hasKeys(src, plate)` |
 

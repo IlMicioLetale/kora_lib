@@ -1015,10 +1015,11 @@
 ---@field doorlock string Provider folder name, such as 'kora_doorlock'. [live]
 ---@field fuel string Provider folder name, such as 'kora_fuel'. [live]
 ---@field helptext string Provider folder name, such as 'kora_lib'. [live]
+---@field inventory string Provider folder name: 'kora_inventory' or 'ox_inventory'. [live]
 ---@field notify string Provider folder name, such as 'kora_lib'. [live]
 ---@field vehiclekeys string Provider folder name, such as 'kora_vehiclekeys'. [live]
 
----@alias KoraBridgeArea 'banking'|'bossmenu'|'clothing'|'dispatch'|'doorlock'|'fuel'|'helptext'|'notify'|'vehiclekeys'
+---@alias KoraBridgeArea 'banking'|'bossmenu'|'clothing'|'dispatch'|'doorlock'|'fuel'|'helptext'|'inventory'|'notify'|'vehiclekeys'
 
 ---@class KoraBridgeBankingAdapter
 ---@field addSocietyMoney fun(name:string, amount:number, reason?:string):boolean [server]

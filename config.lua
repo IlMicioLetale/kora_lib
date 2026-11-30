@@ -10,6 +10,9 @@ Config.Bridge = {
     doorlock = 'kora_doorlock',
     fuel = 'kora_fuel',
     helptext = 'kora_lib',
+    -- Item calls go to this provider ('kora_inventory' covers anything exposing the qb-inventory
+    -- exports; 'ox_inventory' for ox). Resources call Kora.bridge.hasItem/addItem/... instead of exports.
+    inventory = 'kora_inventory',
     notify = 'ox_lib',
     vehiclekeys = 'MrNewbVehicleKeys',
 }
