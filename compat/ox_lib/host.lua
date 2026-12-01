@@ -100,7 +100,9 @@ local shared = {
 
 local client = {
     'resource/client.lua',
-    'resource/cache/client.lua',
+    -- Not upstream's resource/cache/client.lua: that runs its own 100 ms loop. This one is fed by
+    -- Kora.cache, which already refreshes the same state.
+    'resource/cache/kora_client.lua',
     'resource/locale/client.lua',
     'resource/vehicleProperties/client.lua',
     'resource/progressProps/client.lua',
