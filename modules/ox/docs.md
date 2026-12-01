@@ -1,8 +1,9 @@
 # ox_lib provider bridge
 
-`Kora.ox` is the internal provider used by the separately named `ox_lib`
-compatibility resource. Third-party scripts continue to load
-`@ox_lib/init.lua` and call `lib.*`; they should not call this module directly.
+`Kora.ox` is the internal provider used by the ox_lib surface hosted in
+kora_lib. Third-party scripts keep calling `lib.*` after the boot patcher
+rewrites `@ox_lib/init.lua` to `@kora_lib/init.lua`. They should not call this
+module directly.
 
 The shim appends the originating resource name as private metadata. kora_lib uses
 that owner for NUI requests, focus leases, progress/skill-check sessions, TextUI,

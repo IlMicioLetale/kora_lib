@@ -99,7 +99,10 @@ local SHIM_SOFT = { "nui.", "manifest.keys:", "convars:ox:primary" }
 harness.test("target ox_lib tree has no regressions against the 3.39.0 golden", function()
     local target = os.getenv("OX_LIB_SHIM_PATH")
     if not isDir(target) then
-        print("ok - skipped (set OX_LIB_SHIM_PATH to an ox_lib-shaped tree to run the surface diff)")
+        target = repoRoot .. "compat/ox_lib"
+    end
+    if not isDir(target) then
+        print("ok - skipped (compat/ox_lib is missing and OX_LIB_SHIM_PATH is unset)")
         return
     end
     local result = diff.compare(loadGolden("ox_lib-3.39.0.json"), surface.extract(target), { failOn = "missing", soft = SHIM_SOFT })

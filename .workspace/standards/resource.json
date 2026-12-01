@@ -61,7 +61,12 @@
       "modules/vehicle/client.lua",
       "modules/visuals/client.lua",
       "modules/world/client.lua",
-      "modules/zones/client.lua"
+      "modules/zones/client.lua",
+      "compat/PolyZone/client.lua",
+      "compat/PolyZone/BoxZone.lua",
+      "compat/PolyZone/CircleZone.lua",
+      "compat/PolyZone/ComboZone.lua",
+      "compat/PolyZone/EntityZone.lua"
     ],
     "server": [
       "local/callback/server.lua",
@@ -94,7 +99,9 @@
       "modules/status/server.lua",
       "modules/versioncheck/server.lua",
       "modules/world/server.lua",
-      "server/config.lua"
+      "server/config.lua",
+      "compat/PolyZone/relay.lua",
+      "server/ox_patcher.lua"
     ],
     "shared": [
       "build/finalise.lua",
@@ -169,7 +176,17 @@
       "modules/theme/shared.lua",
       "modules/timers/shared.lua",
       "modules/util/shared.lua",
-      "modules/vehicle/shared.lua"
+      "modules/vehicle/shared.lua",
+      "compat/qb-core/config.lua",
+      "compat/qb-core/shared/_forward.lua",
+      "compat/qb-core/shared/gangs.lua",
+      "compat/qb-core/shared/items.lua",
+      "compat/qb-core/shared/jobs.lua",
+      "compat/qb-core/shared/locale.lua",
+      "compat/qb-core/shared/locations.lua",
+      "compat/qb-core/shared/main.lua",
+      "compat/qb-core/shared/vehicles.lua",
+      "compat/qb-core/shared/weapons.lua"
     ],
     "manifest": [
       "fxmanifest.lua",
@@ -269,7 +286,10 @@
       ".workspace/tools/parity/common.lua",
       ".workspace/tools/parity/diff.lua",
       ".workspace/tools/parity/extract_ox_surface.lua",
-      ".workspace/tools/parity/extract_ox_uses.lua"
+      ".workspace/tools/parity/extract_ox_uses.lua",
+      ".workspace/test/smoke/polyzone_shim.lua",
+      ".workspace/test/smoke/polyzone_relay.lua",
+      ".workspace/test/smoke/qb_core_shared.lua"
     ]
   },
   "exclude": [
@@ -292,7 +312,8 @@
     "docs/*",
     "__pycache__/*",
     "modules/lookup/data/*",
-    "types.lua"
+    "types.lua",
+    "compat/ox_lib/*"
   ],
   "project": "Kora Framework",
   "copyright": "Copyright \u00c2\u00a9 2026 Kora Framework"

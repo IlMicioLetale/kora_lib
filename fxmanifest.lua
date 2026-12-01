@@ -8,6 +8,7 @@ version '1.0.0'
 description 'Lightweight Lua library exposing a shared Kora namespace over FiveM exports'
 
 dependency 'kora_theme'
+dependency '/server:7290'
 
 -- `provide` only satisfies another resource's `dependency` check; the exports themselves are
 -- bridged by the __cfx_export_ identity registration in modules/bridge/compat/qb/ui/* via Kora.compat.provideExport.
@@ -20,6 +21,10 @@ provide 'qb-minigames'
 -- existing resources can migrate without a second, permanently-rendering NUI
 -- resource. The legacy export identities are registered by the module itself.
 provide 'screenshot-basic'
+-- ox_lib's file imports are rewritten to @kora_lib/init.lua by server/ox_patcher.lua. The same patcher
+-- points '@qb-core/shared/*' and '@PolyZone/*' includes at compat/qb-core and compat/PolyZone.
+-- This provide satisfies dependency 'ox_lib'. The exports are registered by compat/ox_lib/host.lua.
+provide 'ox_lib'
 
 -- Consumers pull the Kora proxy in with: shared_script '@kora_lib/init.lua'
 -- It must be listed here so the client can fetch it.
@@ -55,6 +60,21 @@ files {
     'locales/*.json',
     'locales/en.lua',
     'locales/*.lua',
+    'compat/ox_lib/init.lua',
+    'compat/ox_lib/resource/settings.lua',
+    'compat/ox_lib/resource/**/*.lua',
+    'compat/ox_lib/imports/**/*.lua',
+    'compat/ox_lib/locales/*.json',
+    'compat/ox_lib/modules/**/*.lua',
+    -- Rewritten '@qb-core/...' and '@PolyZone/...' includes run in the consumer's VM, so
+    -- FiveM must be able to serve them. The patcher only points at files listed here.
+    'compat/qb-core/config.lua',
+    'compat/qb-core/shared/*.lua',
+    'compat/PolyZone/client.lua',
+    'compat/PolyZone/BoxZone.lua',
+    'compat/PolyZone/CircleZone.lua',
+    'compat/PolyZone/ComboZone.lua',
+    'compat/PolyZone/EntityZone.lua',
     'web/build/index.html',
     -- A bare trailing '**' does NOT match files in FiveM's resource globber; it needs '/*'
     -- (otherwise the hashed JS/CSS bundles are never served and the NUI never mounts).
@@ -169,10 +189,12 @@ client_scripts {
     -- Optional FFT hooks: returns immediately unless fft_kora_hooks is true. Must
     -- precede finalise.lua so the exported Kora.nui.send carries its observer.
     'fft_hooks.lua',
+    'compat/ox_lib/host.lua',
     'build/finalise.lua'
 }
 
 server_scripts {
+    'server/ox_patcher.lua',
     'server/config.lua',
     'local/resources/server.lua',
     'local/callback/server.lua',
@@ -201,6 +223,8 @@ server_scripts {
     'modules/versioncheck/server.lua',
     'modules/world/server.lua',
     'modules/config/editor_server.lua',
+    'compat/ox_lib/host.lua',
+    'compat/PolyZone/relay.lua',
     'build/finalise.lua'
 }
 

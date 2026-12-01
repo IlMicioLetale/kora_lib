@@ -50,6 +50,33 @@ The palette and token derivation live in the standalone `kora_theme` resource.
 `modules/theme` permanently forwards the legacy `Kora.theme` API to kora_theme;
 kora_lib must not introduce a second palette or token implementation.
 
+### ox_lib host
+
+`compat/ox_lib/` is the vendored ox_lib 3.39.0 surface (LGPL). `compat/ox_lib/host.lua`
+loads it in a sandbox after the modules and before `build/finalise.lua`, and is the
+only file that registers `ox_lib` exports. `server/ox_patcher.lua` is the first server
+script: it rewrites `@ox_lib/init.lua` to `@kora_lib/init.lua` before other resources
+start. Do not add a second `provide 'ox_lib'` or call `provideExport('ox_lib', ...)`
+outside `host.lua`. Native consumers must not receive `lib` unless their manifest has
+`kora_compat` listing `ox` (or the older `kora_ox_compat 'yes'`).
+
+### Manifest patcher shims
+
+The same patcher rewrites `@qb-core/shared/*.lua` and `@qb-core/config.lua` to
+`compat/qb-core/` (forwarders onto kora_core's QBCore compat; `locale.lua` runs kora_core's
+`Locale` class in the consumer) and `@PolyZone/{client,BoxZone,CircleZone,ComboZone,EntityZone}.lua`
+to `compat/PolyZone/` (over `Kora.zones`). `compat/PolyZone/relay.lua` is the only server file
+there and registers the `TriggerZoneEvent` export and net event. Unmapped `@qb-core/...` and
+`@PolyZone/...` paths stay untouched and are warned once per resource and path.
+
+One marker, `kora_compat 'ox,qb_locale,qb_shared,polyzone'`, records the shims. `init.lua` reads it
+once (a single `GetResourceMetadata` per key, falling back to `kora_ox_compat 'yes'` as `ox`) and loads
+only the matching files. Rules: no threads, ticks or polling in the patcher or the shims' load path;
+nothing is built until first use; a manifest that names none of `ox_lib`, `@qb-core/`, `PolyZone` is
+returned unparsed. Every file the patcher can point at must exist and be listed in `fxmanifest.lua`
+`files {}` (enforced by `.workspace/test/smoke/ox_patcher.lua`). Add a token to `Patcher.TOKEN_ORDER`
+and the docs when adding a shim; never remove or rename an existing token.
+
 ### Legacy compat (`compat/`)
 The standalone `qb-menu`, `qb-input` and `qb-minigames` resources are deprecated in favour of `Kora.nui.openMenu`/`openContextMenu`/`openRadialMenu`/`openInputDialog` and `Kora.minigames.play`. `modules/bridge/compat/qb/ui/qb-menu.lua` and `modules/bridge/compat/qb/ui/qb-input.lua` keep `exports['qb-menu']:openMenu/closeMenu` and `exports['qb-input']:ShowInput` working unmodified by translating them onto those same `Kora.nui.*` calls and registering under the `qb-menu`/`qb-input` export identities (`provide 'qb-menu'`/`provide 'qb-input'` plus the `__cfx_export_` hijack — same pattern as `kora_target/client/compat/ox-target.lua` and `kora_core/compat/*`). `modules/bridge/compat/qb/ui/qb-minigames.lua` does the same for `exports['qb-minigames']:Hacking/KeyMinigame/Lockpick/StartPinpad/Quiz/Skillbar/WordGuess/WordScramble` against `Kora.minigames.play` — see `modules/minigames/docs.md`'s "Legacy compat" section for its two documented mechanic divergences (Lockpick, Skillbar). They load after `modules/**/client.lua` (they call `Kora.nui.*`/`Kora.minigames.*`) and before `build/finalise.lua`, same ordering rule kora_core's own `compat/*` uses. See `modules/nui/docs.md`'s "Legacy compat" section for the qb-menu/qb-input field mapping and caveats.
 

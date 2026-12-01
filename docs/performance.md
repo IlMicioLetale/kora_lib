@@ -32,7 +32,7 @@ the [ox_lib migration guide](./migration/ox-lib.md).
 | Find what exists near a point right now | `Kora.world.getClosestEntity` or `.getNearbyEntities` | Scans the live entity pool for that call; use on an event or sensible interval, not every frame. |
 | Check where the camera is aimed | `Kora.raycast.fromCamera` or `Kora.raycast.start` + `.poll` | A shape test only while the feature is active; start related rays together before awaiting them. |
 | Populate decorative local entities over a large map | `Kora.entities.createScoped` | Uses the zone grid and streams/spawns only while the player is nearby. |
-| Need a moving entity's bounds | The optional `PolyZone` `EntityZone` shim, only for legacy imports | Explicit polling; set the slowest acceptable `waitInMS`. |
+| Need a moving entity's bounds | The `EntityZone` shim kora_lib hosts for patched `@PolyZone/...` imports, only for legacy imports | Explicit polling; set the slowest acceptable `waitInMS`. |
 
 ## Zones and interaction checks
 

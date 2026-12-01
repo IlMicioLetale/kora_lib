@@ -84,7 +84,7 @@ end
 
 ---Lists tracked-looking Lua files, skipping tests, vendored deps and VCS data.
 local function listLuaFiles()
-    local p = assert(io.popen(("cd %q && find . -name '*.lua' -not -path './.workspace/*' -not -path './.git/*' -not -path '*/node_modules/*' | sort"):format(repoRoot)))
+    local p = assert(io.popen(("cd %q && find . -name '*.lua' -not -path './.workspace/*' -not -path './.git/*' -not -path '*/node_modules/*' -not -path './compat/ox_lib/*' | sort"):format(repoRoot)))
     local files = {}
     for line in p:lines() do files[#files + 1] = line:gsub("^%./", "") end
     p:close()
@@ -153,12 +153,17 @@ harness.test("scanner accepts forwarding exports and unrelated code", function()
     end
 end)
 
-harness.test("fxmanifest.lua does not provide ox_lib", function()
+harness.test("fxmanifest.lua provides ox_lib exactly once", function()
     local v = scanManifest(readFile(repoRoot .. "fxmanifest.lua"))
-    harness.assertEqual(#v, 0, table.concat(v, "; "))
+    harness.assertEqual(#v, 1, table.concat(v, "; "))
 end)
 
-harness.test("no kora_lib Lua file registers an ox_lib identity", function()
+harness.test("ox_lib export identity is registered only by host.lua", function()
+    local host = readFile(repoRoot .. "compat/ox_lib/host.lua")
+    harness.assertTrue(host:find("provideExport%(OX, key, fn%)") ~= nil, "host.lua must register ox_lib exports")
+    local hostHits = scanLua(host)
+    harness.assertEqual(#hostHits, 0, "host.lua must not hard-code an ox_lib identity: " .. table.concat(hostHits, ","))
+
     local files = listLuaFiles()
     harness.assertTrue(#files > 50, "file listing looks wrong (" .. #files .. " files)")
     local problems = {}

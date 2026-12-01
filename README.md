@@ -58,7 +58,7 @@ Use [Kora.logging](modules/logging/docs.md) for server/client diagnostics, optio
 
 ## Compatibility
 
-kora_lib `provide`s `qb-menu`, `qb-input`, `progressbar`, `qb-radialmenu`, `qb-minigames` and `screenshot-basic` and registers their public exports, so scripts written for those resources run unchanged. Scripts that import `@ox_lib/...` or `@PolyZone/...` need the separate `ox_lib` / `PolyZone` shim resources (start them after kora_lib, only when such an import exists). See [Legacy compatibility](docs/legacy-compat.md).
+kora_lib `provide`s `qb-menu`, `qb-input`, `progressbar`, `qb-radialmenu`, `qb-minigames`, `screenshot-basic` and `ox_lib`, and registers their public exports, so scripts written for those resources run unchanged. When kora_lib starts, it rewrites manifest imports of `@ox_lib/...`, `@qb-core/shared/...` (locale, main, items, jobs, gangs, vehicles, weapons, locations) and `@PolyZone/...` to kora_lib-hosted copies, and records them in a `kora_compat` marker. Do not also start a resource named `ox_lib`, or the standalone PolyZone and qb-core wrappers. See [Legacy compatibility](docs/legacy-compat.md).
 
 ## Development
 
