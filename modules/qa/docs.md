@@ -1,17 +1,21 @@
 # QA module
 
 ## Overview
-Hooks for the `kora_qa` in-game test runner. Resources call `Kora.qa.mark` at
-meaningful points (`fishing:caught`, `shop:purchase`) so Gherkin scenarios can
-observe them (`When the "fishing:caught" mark fires`). kora_qa also sees, with
-no instrumentation, the notifications, AppShell/menu opens, server callbacks
-and `Kora.commands` commands of a player who is running a scenario.
+The `kora_qa` runner and its QA panel are retired. `Kora.qa.*` stays as a
+no-op-safe API: with no runner started, every call returns immediately after
+one boolean test. `Kora.qa.mark` calls left in resources are free and may be
+removed later. Marks have the form `Kora.qa.mark('fishing:caught', data)`.
 
-Everything is a no-op unless kora_qa is started **and** the player has an
-active run: each wrapper tests one boolean first, so leaving marks in
-production code is free.
+Nothing is recorded unless a handler is registered with `Kora.qa.onEvent` and
+a player has been marked active with `Kora.qa.setActive`. Only a resource
+named `kora_qa` (or kora_lib itself) may call `setActive`.
+
+The `kora_lib_audit_*` console commands below are separate from the runner and
+keep working without kora_qa.
 
 ## Runtime audit commands
+
+These commands do not need kora_qa.
 
 Run `kora_lib_audit_client` in the FiveM F8 console and
 `kora_lib_audit_server` in the FXServer console. The server command uses
@@ -21,8 +25,8 @@ Each command lists the callable Kora entries in its realm, runs the available
 fixtures, and prints the English catalog keys and resolved text. The final
 line separates passed fixtures, failed fixtures, untested functions, and
 locale results. Append `summary` to print only failures and totals.
-An `UNTESTED` function has no runtime fixture. Use the existing smoke tests and
-`kora_qa` scenarios for APIs that need game, network, or resource state.
+An `UNTESTED` function has no runtime fixture. Use the existing smoke tests for APIs that need game,
+network, or resource state.
 
 ## API
 
@@ -45,15 +49,15 @@ Client: whether the local player has an active run. Server: whether `src` has
 an active run, or with no argument whether anybody does.
 
 ### `Kora.qa.onEvent(fn)` / `Kora.qa.offEvent(id)`
-Used by kora_qa. Registers a handler for every QA event in this realm and
+Used by the retired runner; still available. Registers a handler for every QA event in this realm and
 returns its id; removed automatically when the registering resource stops.
 Server handlers receive `(src|nil, event)`, client handlers `(event)`, where
 `event = { type, name?, data?, side }` and `type` is one of `mark`, `notify`,
 `nui`, `callback`, `command`, `error`, `progress`, `textui`.
 
 ### `Kora.qa.setActive(state)` -- client / `Kora.qa.setActive(src, state)` -- server
-Used by kora_qa only (other callers raise). Turns event forwarding on or off
-for a player. Run state is cleared when kora_qa stops or the player drops.
+Restricted to a resource named `kora_qa` (other callers raise). Turns event forwarding on or off
+for a player. Run state is cleared when that resource stops or the player drops.
 
 ## What is observed while a player is active
 | event | where | how |
@@ -73,5 +77,5 @@ them too. Callbacks/commands registered by kora_lib modules that load before
 
 ## Notes
 - Client events reach the server through one net event that accepts only
-  players kora_qa marked active, at most 25 events per second per player.
+  players marked active, at most 25 events per second per player.
 - Internal helpers live on `Kora.compat.qa`, which is never exported.

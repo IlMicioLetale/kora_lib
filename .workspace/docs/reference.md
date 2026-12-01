@@ -70,7 +70,7 @@ Every public kora_lib namespace has a reference page under `docs/api/` (see the 
 | [Discord module](./api/discord.md) | `/reference/discord/` | Webhooks, REST bot and role directory |
 | [Logging module](./api/logging.md) | `/reference/logging/` | In-memory event log with webhook mirror |
 | [Permissions module](./api/permissions.md) | `/reference/permissions/` | ACE and Discord-role permission gateway |
-| [QA module](./api/qa.md) | `/reference/qa/` | Hooks for the kora_qa test runner |
+| [QA module](./api/qa.md) | `/reference/qa/` | Kora.qa.mark hooks (runner retired) and audit commands |
 | [Rewards module](./api/rewards.md) | `/reference/rewards/` | Weighted reward-pool rolls |
 | [Screenshot](./api/screenshot.md) | `/reference/screenshot/` | Game-view screenshot capture and upload |
 | [Skills bridge](./api/skills.md) | `/reference/skills/` | Optional bridge to kora_skills |

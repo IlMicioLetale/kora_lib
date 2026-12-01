@@ -120,7 +120,7 @@ Feature and behaviour changes must update the matching docs in the same change. 
 
 Each module's guide exists twice: `modules/<name>/docs.md` or `local/<name>/docs.md` (required by `.workspace/test/smoke/api_contract.lua`) and its published page `.workspace/docs/api/<name>.md`, which is what the documentation site imports. Change both in the same commit and keep their content in step. `.workspace/docs/reference.md` must keep listing `/reference/<name>/` for every module (the smoke test reads it).
 
-Docs live in `.workspace/docs/`, kora_qa scenarios in `.workspace/qa/` (`qa_feature '.workspace/qa/*.feature'`), internal notes in `.workspace/notes/`.
+Docs live in `.workspace/docs/`, internal notes in `.workspace/notes/`.
 
 Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`/`slug`), relative links only between docs pages, assets inside `.workspace/docs/`, fenced code blocks with a language, and no raw `<`, `>`, `{`, `}` outside code (pages are parsed as MDX). The release version comes from `fxmanifest.lua`'s `version` field.
 

@@ -30,7 +30,7 @@ This page lists the event names and server callbacks kora_lib registers itself. 
 | `kora_lib:server:screenshotCaptured`, `:screenshotFailed`, `:screenshotProgressed`, `kora_lib:client:screenshotRequested` | screenshot | Screenshot request and result transport. |
 | `kora_lib:lookup:syncBatch` | lookup | Server pushes lookup data batches to clients. |
 | `kora_lib:status:apply`, `kora_lib:status:remove` | status | Server pushes status effects to a client. |
-| `kora_lib:qa:client` | qa | kora_qa hook transport. |
+| `kora_lib:qa:client` | qa | Kora.qa.mark hook transport (no-op unless a QA run is active). |
 | `kora_lib:blips:changed`, `kora_lib:blips:toggleCategory` | blips | Blip settings changes. |
 
 ## Server callbacks
