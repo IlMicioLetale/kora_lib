@@ -108,6 +108,10 @@ Client engine cache keys are `playerId`, `serverId`, `ped`, `vehicle`, `seat`,
 The resource polls every 100 ms. `cache.coords` is opportunistically updated by
 points/zones (it is not part of the base cache poll).
 
+As hosted by kora_lib, there is no separate poll: these keys are fed from
+`Kora.cache` (`compat/ox_lib/resource/cache/kora_client.lua`) at
+`Config.cache.tickInterval` (200 ms by default), and `mount` is not provided.
+
 kora_lib gap: `Kora` proxy only; no `lib`, global callable/indexable `cache`,
 `lib.onCache`, loader metadata, startup guards, interval globals, or ox cache
 events. `Kora.cache` has related but incompatible function getters, extra keys,

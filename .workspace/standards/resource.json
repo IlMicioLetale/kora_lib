@@ -255,6 +255,7 @@
       ".workspace/test/smoke/notify.lua",
       ".workspace/test/smoke/nui.lua",
       ".workspace/test/smoke/ox.lua",
+      ".workspace/test/smoke/ox_cache.lua",
       ".workspace/test/smoke/ox_identity_guard.lua",
       ".workspace/test/smoke/ox_surface.lua",
       ".workspace/test/smoke/permissions.lua",

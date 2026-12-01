@@ -12,6 +12,9 @@ All notable changes to this project are documented in this file. The format foll
 - The patcher logs the `add_filesystem_permission kora_lib write <resource>` line when it cannot write a manifest, and warns once per resource and path for `@qb-core/...` or `@PolyZone/...` includes it cannot map.
 - `PolyZone:TriggerZoneEvent` server event and `exports.PolyZone:TriggerZoneEvent` are served by kora_lib.
 
+### Changed
+- ox's client `cache` (`ped`, `vehicle`, `seat`, `weapon`) is fed by `Kora.cache` instead of upstream's own 100 ms loop, so hosting ox_lib adds no polling thread. Updates follow `Config.cache.tickInterval` (200 ms by default); `mount` (RedM only) is not provided.
+
 ## [1.0.0]
 
 First stable release as part of the Kora 1.0 suite.

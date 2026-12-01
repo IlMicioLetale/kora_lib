@@ -96,8 +96,10 @@ client_script '@PolyZone/client.lua'
 `provide` cannot satisfy a hard-coded `@resource/file` import: FiveM resolves
 that by the actual resource name. `server/ox_patcher.lua` therefore rewrites
 those includes on disk when kora_lib starts and again on each resource list
-refresh. It runs once per event, starts no thread or timer, and skips
-manifests that mention none of the three names.
+refresh. It runs once per event and skips manifests that mention none of the
+three names. The only thread it starts is a short one when it must start a
+resource again after patching it; that thread waits at most 200 ticks for the
+resource to stop, then starts it and ends.
 
 | Import | Rewritten to | Behavior |
 | --- | --- | --- |
@@ -106,6 +108,13 @@ manifests that mention none of the three names.
 | `@qb-core/shared/locale.lua` | `@kora_lib/compat/qb-core/shared/locale.lua` | Defines the qb-core `Locale` class, loaded from kora_core's `shared/locale.lua`. |
 | `@qb-core/shared/main.lua`, `items.lua`, `jobs.lua`, `gangs.lua`, `vehicles.lua`, `weapons.lua`, `locations.lua`, `@qb-core/config.lua` | `@kora_lib/compat/qb-core/...` | Fills `QBShared`/`QBConfig` in the consumer from kora_core's `qb-core` export. If kora_core is not started yet, the table is empty and a warning is printed. |
 | `@PolyZone/client.lua`, `BoxZone.lua`, `CircleZone.lua`, `ComboZone.lua`, `EntityZone.lua` | `@kora_lib/compat/PolyZone/<file>` | PolyZone 2.6.2 API over `Kora.zones`. |
+
+ox's client `cache` (`ped`, `vehicle`, `seat`, `weapon`, `playerId`, `serverId`)
+is fed by `Kora.cache` (`compat/ox_lib/resource/cache/kora_client.lua`) rather
+than upstream's own 100 ms loop, so ox consumers add no polling thread. Values
+and the `ox_lib:cache:<key>` events match upstream, with two differences:
+updates follow `Config.cache.tickInterval` (200 ms by default), and `mount`
+(RedM only) is not provided.
 
 `dependency 'ox_lib'` and `dependency 'PolyZone'` become `dependency 'kora_lib'`.
 `provide 'ox_lib'` in another resource is removed. kora_lib registers
