@@ -100,7 +100,11 @@ shared_scripts {
     'build/initiate.lua',
     'modules/logging/shared.lua',
     'modules/bridge/bridge_init.lua',
-    'local/**/shared.lua',
+    -- local/<module>/shared.lua in the order the old 'local/**/shared.lua' glob gave, minus
+    -- local/locales/shared.lua, which is listed first above (the glob loaded it a second time).
+    'local/callback/shared.lua',
+    'local/events/shared.lua',
+    'local/resources/shared.lua',
     'modules/blips/shared.lua',
     'modules/locales/shared.lua',
     'modules/lookup/shared.lua',
