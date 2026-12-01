@@ -43,7 +43,7 @@ function Kora.qa.mark(name, data, target)
     emit(nil, 'mark', name, data)
 end
 
----Whether `src` (or, without an argument, anyone) has an active kora_qa run.
+---Whether `src` (or, without an argument, anyone) has an active QA run.
 ---@param src? integer
 ---@return boolean
 function Kora.qa.active(src)
@@ -51,7 +51,7 @@ function Kora.qa.active(src)
     return activePlayers[src] == true
 end
 
----Marks a player's run active/inactive. Only kora_qa (or kora_lib) may call it.
+---Marks a player's run active/inactive. Only the runner resource (or kora_lib) may call it.
 ---@param src integer
 ---@param state boolean
 ---@return boolean active

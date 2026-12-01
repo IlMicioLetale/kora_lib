@@ -1,4 +1,4 @@
--- Client half of Kora.qa. While the local player has an active kora_qa run,
+-- Client half of Kora.qa. While the local player has an active QA run,
 -- marks and passive observations (notifications, AppShell/menu opens) are
 -- forwarded to the server, which attaches them to the run. Inactive: every
 -- wrapper below costs one boolean test.
@@ -40,13 +40,13 @@ function Kora.qa.mark(name, data)
     emit('mark', name, data)
 end
 
----Whether the local player currently has an active kora_qa run.
+---Whether the local player currently has an active QA run.
 ---@return boolean
 function Kora.qa.active()
     return active
 end
 
----Turns forwarding on/off for the local player. Only kora_qa (or kora_lib) may call it.
+---Turns forwarding on/off for the local player. Only the runner resource (or kora_lib) may call it.
 ---@param state boolean
 ---@return boolean active
 function Kora.qa.setActive(state)
