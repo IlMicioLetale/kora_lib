@@ -486,4 +486,4 @@ These inputs are held through one reference-counted `Kora.controls` lease for th
 
 ### UI contract
 
-The module sends `openInteract` with `{ { label = "..." } }`, `scroll` with `-1` or `1`, `select`, and `hideInteract`. The NUI POSTs the selected one-based number to `selectOption`; `closeInteract` simply hides it. No option actions, events, restrictions, or raw target data are sent to the browser.
+The module sends `openInteract` with `{ { label = "..." } }`, `scroll` with `-1` or `1`, `select`, and `hideInteract`. The NUI POSTs the selected one-based number to `selectOption`; `closeInteract` hides it. No option actions, events, restrictions, or raw target data are sent to the browser.

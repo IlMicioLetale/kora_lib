@@ -1,4 +1,4 @@
--- Optional FFT development hooks (client). Loaded by fxmanifest.lua just before
+-- Optional FFT development hooks (client). Loaded by fxmanifest.lua (client/fft_hooks.lua) just before
 -- build/finalise.lua and inert unless `setr fft_kora_hooks true`.
 --
 -- Every kora_lib surface (menus, dialogs, AppShell apps, the interact selector,

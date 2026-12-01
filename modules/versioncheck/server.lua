@@ -62,9 +62,9 @@ end
 
 --- Checks the invoking resource's manifest version against the version in the raw `main` fxmanifest.lua.
 --- Only raw.githubusercontent.com is read (no GitHub API call, so no API rate limit). When out of date,
---- prints a link to the patch-notes page.
+--- prints the update-notes link.
 ---@param remoteManifestUrl string Raw URL for the latest fxmanifest.lua.
----@param patchNotesUrl string Raw URL for a Markdown patch-notes file.
+---@param patchNotesUrl string Update-notes link, only printed and never fetched (recommended: `https://github.com/KoraFiveM/<repo>/releases`). Raw GitHub file URLs are shown as their GitHub page URL.
 ---@return boolean started Whether the asynchronous version request was started.
 function Kora.versioncheck.check(remoteManifestUrl, patchNotesUrl)
     assert(type(remoteManifestUrl) == 'string' and remoteManifestUrl ~= '', 'remoteManifestUrl must be a non-empty string.')

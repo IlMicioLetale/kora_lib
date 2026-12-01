@@ -52,7 +52,7 @@ Pass overrides in opts. The server merges them with Config.minigames and validat
 
 ### Cancellation and attempts
 
-Escape or clicking the backdrop cancels immediately without consuming an attempt. A round that simply reaches its time limit submits its partial input and counts as a failed attempt. Failed rounds generate a fresh puzzle before retrying.
+Escape or clicking the backdrop cancels immediately without consuming an attempt. A round that reaches its time limit submits its partial input and counts as a failed attempt. Failed rounds generate a fresh puzzle before retrying.
 
 ### Proofs and server authority
 
@@ -367,7 +367,7 @@ Opens NUI focus once and keeps the same overlay mounted for every attempt -- a f
 Round expiry is scheduled against one exact browser deadline. Whole-second countdown labels update at a low cadence, while the lockpick and skillbar indicators alone animate at display refresh rate. This keeps input and animation responsive without re-rendering the entire overlay every frame.
 
 ### Cancelling
-Every minigame's dialog closes on Escape or a backdrop click, same as `Kora.nui.openMenu`/`openInputDialog`. Cancelling ends the round immediately -- it does **not** consume an attempt, and the server session is freed right away (not left to its `sessionTTL`), so the player can start a fresh `Kora.minigames.play()` call right after cancelling instead of hitting "already in progress" until the old session would have expired. A round that instead simply runs out of `timeLimit` still auto-submits and counts as a normal failed attempt, exactly as before.
+Every minigame's dialog closes on Escape or a backdrop click, same as `Kora.nui.openMenu`/`openInputDialog`. Cancelling ends the round immediately -- it does **not** consume an attempt, and the server session is freed right away (not left to its `sessionTTL`), so the player can start a fresh `Kora.minigames.play()` call right after cancelling instead of hitting "already in progress" until the old session would have expired. A round that instead runs out of `timeLimit` still auto-submits and counts as a normal failed attempt, exactly as before.
 
 ##### Example
 ```lua

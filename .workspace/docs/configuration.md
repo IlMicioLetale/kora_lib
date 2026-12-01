@@ -62,5 +62,5 @@ Set these in `server.cfg`. Secrets must use `set` (server-only), never `setr`.
 | `kora_lib_screenshot_debug` | server | `0` | Set to `1` to enable screenshot diagnostics. Either this convar or the one named by `Config.screenshot.debugConvar` set to `1` enables it. |
 | `kora_locale` | shared | `en` | Default language for [Locales](./api/locales.md). |
 | `kora_locales` | shared | empty | Comma or space separated list of enabled language codes. `en` and the default language are always included. |
-| `fft_kora_hooks` | client | `false` | Set to `true` (for example `setr fft_kora_hooks true`) to enable optional FFT test hooks, which observe `Kora.nui.send`. Development only. |
+| `fft_kora_hooks` | client | `false` | Set to `true` (for example `setr fft_kora_hooks true`) to enable optional FFT test hooks, which observe `Kora.nui.send`. Development only. The hook file is `client/fft_hooks.lua`; other Kora resources use `client/fft_hooks.lua` and `server/fft_hooks_server.lua`. |
 | `ox:progressPropLimit` | client | `2` | Read by the ox_lib provider module (`Kora.ox`) to cap progress bar props. |

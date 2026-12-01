@@ -188,7 +188,7 @@ client_scripts {
     'modules/bridge/compat/qb/ui/qb-minigames.lua',
     -- Optional FFT hooks: returns immediately unless fft_kora_hooks is true. Must
     -- precede finalise.lua so the exported Kora.nui.send carries its observer.
-    'fft_hooks.lua',
+    'client/fft_hooks.lua',
     'compat/ox_lib/host.lua',
     'build/finalise.lua'
 }
@@ -229,4 +229,4 @@ server_scripts {
 }
 
 -- kora_qa: Gherkin test scenarios (converted legacy tests), see [kora]/kora_qa/README.md
-qa_feature 'tests/*.feature'
+qa_feature '.workspace/qa/*.feature'

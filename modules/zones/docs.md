@@ -75,7 +75,7 @@ Creates a polygon zone: a 2D footprint extruded across a vertical height band.
 
 #### Parameters
 - `points: vector3[]` — A dense array of at least 3 points with finite coordinates. Only their XY defines the footprint.
-- `thickness: finite number | nil` — Height of the band, measured **upward from the lowest point's Z** (so the zone sits on the surface the points were drawn on, and `thickness` is simply how tall it is). Defaults to `Config.zones.defaultPolyThickness`. Ignored if `minZ`/`maxZ` are given — pass those explicitly for a band that floats above the points.
+- `thickness: finite number | nil` — Height of the band, measured **upward from the lowest point's Z** (so the zone sits on the surface the points were drawn on, and `thickness` is how tall it is). Defaults to `Config.zones.defaultPolyThickness`. Ignored if `minZ`/`maxZ` are given — pass those explicitly for a band that floats above the points.
 - `minZ: finite number | nil`, `maxZ: finite number | nil` — Explicit height band. Must both be given, or neither.
 - `ignoreZ: boolean | nil` — Ignore the height band and test the XY footprint only. Defaults to `false`; useful for legacy map areas that deliberately span every elevation.
 - `onEnter`, `onExit`, `inside`, `trackPlayer`, `debug`, `data` — Same as `box`.

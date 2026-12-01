@@ -3,7 +3,7 @@
   "standardsRevision": "2026-11-12.2",
   "realms": {
     "client": [
-      "fft_hooks.lua",
+      "client/fft_hooks.lua",
       "local/callback/client.lua",
       "local/events/client.lua",
       "local/resources/client.lua",
@@ -309,7 +309,7 @@
     "txData/*",
     "storage/*",
     "stream/*",
-    "docs/*",
+    ".workspace/docs/*",
     "__pycache__/*",
     "modules/lookup/data/*",
     "types.lua",
