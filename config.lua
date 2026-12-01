@@ -13,8 +13,8 @@ Config.Bridge = {
     -- Item calls go to this provider ('kora_inventory' covers anything exposing the qb-inventory
     -- exports; 'ox_inventory' for ox). Resources call Kora.bridge.hasItem/addItem/... instead of exports.
     inventory = 'kora_inventory',
-    notify = 'ox_lib',
-    vehiclekeys = 'MrNewbVehicleKeys',
+    notify = 'kora_lib',
+    vehiclekeys = 'kora_vehiclekeys',
 }
 
 Config.nui = {
