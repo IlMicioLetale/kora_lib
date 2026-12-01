@@ -1,5 +1,5 @@
----Rewrites ox_lib references in other resources' manifests before they start.
----There is no ox_lib resource. kora_lib provides that name.
+---Rewrites ox_lib, qb-core locale/shared and PolyZone references in other resources' manifests
+---before they start. There is no ox_lib resource. kora_lib provides that name.
 ---Pure helpers are returned for the smoke tests. The runtime starts only inside FXServer.
 
 local Patcher = {}
@@ -7,9 +7,41 @@ local Patcher = {}
 Patcher.HOST = 'kora_lib'
 Patcher.ALIAS = 'ox_lib'
 Patcher.COMPAT = 'compat/ox_lib/'
-Patcher.MARKER_KEY = 'kora_ox_compat'
-Patcher.MARKER = "kora_ox_compat 'yes' -- added by kora_lib; loads the ox_lib consumer from @kora_lib/init.lua"
+Patcher.MARKER_KEY = 'kora_compat'
+Patcher.LEGACY_MARKER_KEY = 'kora_ox_compat'
+Patcher.MARKER_COMMENT = '-- added by kora_lib; lists the compat shims this resource uses'
+Patcher.TOKEN_ORDER = { 'ox', 'qb_locale', 'qb_shared', 'polyzone' }
 Patcher.BACKUP_SUFFIX = '.kora-orig'
+
+local TOKEN_KNOWN = {}
+for _, token in ipairs(Patcher.TOKEN_ORDER) do
+    TOKEN_KNOWN[token] = true
+end
+
+local QB_SHARED_FILES = {
+    ['shared/locale.lua'] = 'qb_locale',
+    ['shared/main.lua'] = 'qb_shared',
+    ['shared/items.lua'] = 'qb_shared',
+    ['shared/jobs.lua'] = 'qb_shared',
+    ['shared/gangs.lua'] = 'qb_shared',
+    ['shared/vehicles.lua'] = 'qb_shared',
+    ['shared/weapons.lua'] = 'qb_shared',
+    ['shared/locations.lua'] = 'qb_shared',
+    ['config.lua'] = 'qb_shared',
+}
+
+local POLYZONE_FILES = {
+    ['client.lua'] = true,
+    ['BoxZone.lua'] = true,
+    ['CircleZone.lua'] = true,
+    ['ComboZone.lua'] = true,
+    ['EntityZone.lua'] = true,
+}
+
+---Resource names whose `dependency` lines are redirected to kora_lib.
+local DEPENDENCY_ALIASES = { ox_lib = 'kora_lib', PolyZone = 'kora_lib' }
+---Resource names whose `provide` lines are dropped because kora_lib is the only provider.
+local PROVIDE_REMOVED = { ox_lib = true }
 Patcher.TMP_SUFFIX = '.kora-tmp'
 Patcher.MANIFESTS = { 'fxmanifest.lua', '__resource.lua' }
 
@@ -20,66 +52,70 @@ local function newlineOf(text)
     return '\n'
 end
 
----Rewrites one quoted or long-string path. init.lua maps to the consumer loader.
+---Maps one `@resource/rest` include to its kora_lib path.
+---@return string|nil relative path inside kora_lib, or nil to leave the include alone
+---@return string|nil token the shim this include needs
+---@return string|nil warning
+local function mapInclude(resource, rest, fileExists)
+    if resource == 'ox_lib' then
+        if rest == 'init.lua' then
+            return 'init.lua', 'ox'
+        end
+        local relative = Patcher.COMPAT .. rest
+        local warning
+        if fileExists and not fileExists(relative) then
+            warning = ('missing @kora_lib/%s'):format(relative)
+        end
+        return relative, 'ox', warning
+    end
+
+    if resource == 'qb-core' then
+        local token = QB_SHARED_FILES[rest]
+        if token then
+            return 'compat/qb-core/' .. rest, token
+        end
+        return nil, nil, ('no kora_lib equivalent for @qb-core/%s; left untouched'):format(rest)
+    end
+
+    if POLYZONE_FILES[rest] then
+        return 'compat/PolyZone/' .. rest, 'polyzone'
+    end
+    return nil, nil, ('no kora_lib equivalent for @PolyZone/%s; left untouched'):format(rest)
+end
+
+local INCLUDE_PATTERNS = {
+    { 'ox_lib', '@ox_lib/([^\r\n\'"]*)' },
+    { 'qb-core', '@qb%-core/([^\r\n\'"]*)' },
+    { 'PolyZone', '@PolyZone/([^\r\n\'"]*)' },
+}
+
+---Rewrites one quoted or long-string path. `@ox_lib/init.lua` maps to the consumer loader.
 ---@param inner string
 ---@param fileExists fun(relative: string): boolean
 ---@return string rewritten
 ---@return string[] warnings
+---@return table<string, boolean> tokens shims the rewritten includes need
 function Patcher.rewritePath(inner, fileExists)
     local warnings = {}
-    local rewritten = inner:gsub('@ox_lib/([^\r\n\'"]*)', function(rest)
-        if rest == 'init.lua' then
-            return '@kora_lib/init.lua'
-        end
+    local tokens = {}
+    local rewritten = inner
 
-        local relative = Patcher.COMPAT .. rest
-        if fileExists and not fileExists(relative) then
-            warnings[#warnings + 1] = ('missing @kora_lib/%s'):format(relative)
-        end
-
-        return '@kora_lib/' .. relative
-    end)
-
-    return rewritten, warnings
-end
-
-local function hasMarker(text)
-    local i = 1
-    local n = #text
-    while i <= n do
-        local two = text:sub(i, i + 1)
-        if two == '--' then
-            local eqs = text:match('^%[(=*)%[', i + 2)
-            if eqs then
-                local close = ']' .. eqs .. ']'
-                local j = text:find(close, i + 2 + #eqs + 2, true)
-                i = j and (j + #close) or (n + 1)
-            else
-                local j = text:find('\n', i, true)
-                i = j and (j + 1) or (n + 1)
+    for index = 1, #INCLUDE_PATTERNS do
+        local resource, pattern = INCLUDE_PATTERNS[index][1], INCLUDE_PATTERNS[index][2]
+        rewritten = rewritten:gsub(pattern, function(rest)
+            local relative, token, warning = mapInclude(resource, rest, fileExists)
+            if warning then
+                warnings[#warnings + 1] = warning
             end
-        elseif text:sub(i, i) == "'" or text:sub(i, i) == '"' then
-            local quote = text:sub(i, i)
-            i = i + 1
-            while i <= n do
-                local ch = text:sub(i, i)
-                if ch == '\\' then
-                    i = i + 2
-                elseif ch == quote then
-                    i = i + 1
-                    break
-                else
-                    i = i + 1
-                end
+            if not relative then
+                return nil
             end
-        else
-            if text:sub(i, i + #Patcher.MARKER_KEY - 1) == Patcher.MARKER_KEY then
-                return true
-            end
-            i = i + 1
-        end
+            tokens[token] = true
+            return '@kora_lib/' .. relative
+        end)
     end
-    return false
+
+    return rewritten, warnings, tokens
 end
 
 local function skipSpace(text, pos)
@@ -89,7 +125,9 @@ end
 
 local function readQuoted(text, pos)
     local quote = text:sub(pos, pos)
-    if quote ~= "'" and quote ~= '"' then return nil end
+    if quote ~= "'" and quote ~= '"' then
+        return nil
+    end
     local cursor = pos + 1
     while cursor <= #text do
         local ch = text:sub(cursor, cursor)
@@ -105,13 +143,17 @@ local function readQuoted(text, pos)
 end
 
 local function copyComment(text, pos)
-    if text:sub(pos, pos + 1) ~= '--' then return nil end
+    if text:sub(pos, pos + 1) ~= '--' then
+        return nil
+    end
     local eqs = text:match('^%[(=*)%[', pos + 2)
     if eqs then
         local close = ']' .. eqs .. ']'
         local start = pos + 2 + #eqs + 2
         local found = text:find(close, start, true)
-        if not found then return text:sub(pos), #text + 1 end
+        if not found then
+            return text:sub(pos), #text + 1
+        end
         local stop = found + #close - 1
         return text:sub(pos, stop), stop + 1
     end
@@ -119,7 +161,150 @@ local function copyComment(text, pos)
     return text:sub(pos, newline), newline + 1
 end
 
----Drops `ox_lib` entries from a manifest table. Other entries keep their text.
+---Finds the marker directives at code level (not in comments or strings).
+---@return { value: string, valueStart: integer, valueEnd: integer }|nil compat the kora_compat directive
+---@return boolean legacy whether a kora_ox_compat directive exists
+local function scanMarkers(text)
+    local compat, legacy = nil, false
+    local cursor = 1
+    local n = #text
+    while cursor <= n do
+        local comment, nextPos = copyComment(text, cursor)
+        if comment then
+            cursor = nextPos
+        else
+            local ch = text:sub(cursor, cursor)
+            if ch == "'" or ch == '"' then
+                local _, after = readQuoted(text, cursor)
+                cursor = after or (cursor + 1)
+            else
+                local eqs = text:match('^%[(=*)%[', cursor)
+                if eqs then
+                    local close = ']' .. eqs .. ']'
+                    local found = text:find(close, cursor + 2 + #eqs, true)
+                    cursor = found and (found + #close) or (n + 1)
+                else
+                    local word = text:match('^([%a_][%w_]*)', cursor)
+                    if word then
+                        local before = cursor > 1 and text:sub(cursor - 1, cursor - 1) or ''
+                        if not before:match('[%w_@]') then
+                            if word == Patcher.MARKER_KEY and not compat then
+                                local pos = skipSpace(text, cursor + #word)
+                                if text:sub(pos, pos) == '(' then
+                                    pos = skipSpace(text, pos + 1)
+                                end
+                                local value, after = readQuoted(text, pos)
+                                if value then
+                                    compat = { value = value, valueStart = pos + 1, valueEnd = after - 2 }
+                                end
+                            elseif word == Patcher.LEGACY_MARKER_KEY then
+                                legacy = true
+                            end
+                        end
+                        cursor = cursor + #word
+                    else
+                        cursor = cursor + 1
+                    end
+                end
+            end
+        end
+    end
+    return compat, legacy
+end
+
+local function parseTokens(value)
+    local set = {}
+    for token in (value or ''):gmatch('[^,%s]+') do
+        set[token] = true
+    end
+    return set
+end
+
+local function formatTokens(set)
+    local out = {}
+    for _, token in ipairs(Patcher.TOKEN_ORDER) do
+        if set[token] then
+            out[#out + 1] = token
+        end
+    end
+    -- Unknown tokens from a newer kora_lib stay in the marker, after the known ones.
+    local extra = {}
+    for token in pairs(set) do
+        if not TOKEN_KNOWN[token] then
+            extra[#extra + 1] = token
+        end
+    end
+    table.sort(extra)
+    for index = 1, #extra do
+        out[#out + 1] = extra[index]
+    end
+    return table.concat(out, ',')
+end
+
+---Returns the shim tokens a manifest records. A bare `kora_ox_compat 'yes'` means `ox`.
+---@param text string
+---@return table<string, boolean>
+function Patcher.readTokens(text)
+    local compat, legacy = scanMarkers(text)
+    local set = compat and parseTokens(compat.value) or {}
+    if legacy and not compat then
+        set.ox = true
+    end
+    return set
+end
+
+---Adds the tokens to the manifest marker. Rewrites the existing kora_compat value in place,
+---appends one directive when there is none, and never touches a legacy kora_ox_compat line.
+local function applyMarker(text, tokens, newline)
+    if next(tokens) == nil then
+        return text
+    end
+
+    local compat, legacy = scanMarkers(text)
+    if compat then
+        local merged = parseTokens(compat.value)
+        local before = formatTokens(merged)
+        for token in pairs(tokens) do
+            merged[token] = true
+        end
+        local after = formatTokens(merged)
+        if after == before then
+            return text
+        end
+        return text:sub(1, compat.valueStart - 1) .. after .. text:sub(compat.valueEnd + 1)
+    end
+
+    local merged = {}
+    for token in pairs(tokens) do
+        merged[token] = true
+    end
+    if legacy then
+        local onlyOx = true
+        for token in pairs(tokens) do
+            if token ~= 'ox' then
+                onlyOx = false
+            end
+        end
+        if onlyOx then
+            return text
+        end
+        merged.ox = true
+    end
+
+    if text ~= '' and not text:match('[\r\n]$') then
+        text = text .. newline
+    end
+    return ("%s%s '%s' %s%s"):format(text, Patcher.MARKER_KEY, formatTokens(merged), Patcher.MARKER_COMMENT, newline)
+end
+
+local function aliasFor(mode, name)
+    if mode == 'provide' then
+        return PROVIDE_REMOVED[name] and name or nil
+    end
+    return DEPENDENCY_ALIASES[name]
+end
+
+---Drops aliased entries from a manifest table. Other entries keep their text.
 local function rewriteNameTable(text, openPos, mode)
     local depth = 1
     local cursor = openPos + 1
@@ -159,24 +344,32 @@ local function rewriteNameTable(text, openPos, mode)
         end
     end
 
-    if depth ~= 0 then return nil end
+    if depth ~= 0 then
+        return nil
+    end
 
     local kept = {}
     for index = 1, #entries do
         local code = entries[index]:gsub('%-%-%[(=*)%[.-%]%1%]', ''):gsub('%-%-[^\n]*', '')
-        if code:match("^%s*['\"]ox_lib['\"]%s*$") then
+        local quote, name = code:match('^%s*([\'"])([^\'"]*)%1%s*$')
+        local target = name and aliasFor(mode, name)
+        if target then
             changed = true
             if mode == 'provide' then
                 removed = removed + 1
             else
-                kept[#kept + 1] = entries[index]:gsub("(['\"])ox_lib%1", '%1kora_lib%1')
+                kept[#kept + 1] = entries[index]:gsub(quote .. name:gsub('%W', '%%%0') .. quote, function()
+                    return quote .. target .. quote
+                end)
             end
         else
             kept[#kept + 1] = entries[index]
         end
     end
 
-    if not changed then return text:sub(openPos, cursor), cursor, false, false end
+    if not changed then
+        return text:sub(openPos, cursor), cursor, false, false
+    end
 
     if mode == 'provide' and #kept == 0 then
         return '', cursor, true, true
@@ -187,7 +380,7 @@ local function rewriteNameTable(text, openPos, mode)
 end
 
 ---Rewrites resource-name references. Paths have already been rewritten.
----dependency ox_lib becomes kora_lib. provide ox_lib is removed.
+---dependency ox_lib and dependency PolyZone become kora_lib. provide ox_lib is removed.
 ---ox_lib / ox_libs preload directives become kora_ox_lib / kora_ox_libs.
 function Patcher.rewriteResourceRefs(text)
     local warnings = {}
@@ -210,7 +403,10 @@ function Patcher.rewriteResourceRefs(text)
             local word = text:match('^([%a_][%w_]*)', i)
             local before = i > 1 and text:sub(i - 1, i - 1) or ''
             local wordBoundary = word and not before:match('[%w_@]')
-            if wordBoundary and (word == 'dependency' or word == 'dependencies' or word == 'provide' or word == 'provides') then
+            if
+                wordBoundary
+                and (word == 'dependency' or word == 'dependencies' or word == 'provide' or word == 'provides')
+            then
                 local after = i + #word
                 local pos = skipSpace(text, after)
                 local mode = (word == 'provide' or word == 'provides') and 'provide' or 'dependency'
@@ -218,7 +414,8 @@ function Patcher.rewriteResourceRefs(text)
                 if open == '(' then
                     local innerPos = skipSpace(text, pos + 1)
                     local inner, afterString, quote = readQuoted(text, innerPos)
-                    if inner == 'ox_lib' then
+                    local target = inner and aliasFor(mode, inner)
+                    if target then
                         changed = true
                         if mode == 'provide' then
                             warnings[#warnings + 1] = "removed provide 'ox_lib'; kora_lib is the only provider"
@@ -226,7 +423,7 @@ function Patcher.rewriteResourceRefs(text)
                             i = text:sub(closePos, closePos) == ')' and (closePos + 1) or closePos
                         else
                             emit(text:sub(i, innerPos - 1))
-                            emit(quote .. 'kora_lib' .. quote)
+                            emit(quote .. target .. quote)
                             i = afterString
                         end
                     else
@@ -235,14 +432,15 @@ function Patcher.rewriteResourceRefs(text)
                     end
                 elseif open == "'" or open == '"' then
                     local inner, afterString, quote = readQuoted(text, pos)
-                    if inner == 'ox_lib' then
+                    local target = inner and aliasFor(mode, inner)
+                    if target then
                         changed = true
                         if mode == 'provide' then
                             warnings[#warnings + 1] = "removed provide 'ox_lib'; kora_lib is the only provider"
                             i = afterString
                         else
                             emit(text:sub(i, pos - 1))
-                            emit(quote .. 'kora_lib' .. quote)
+                            emit(quote .. target .. quote)
                             i = afterString
                         end
                     else
@@ -301,10 +499,15 @@ end
 ---@return boolean changed
 ---@return string[] warnings
 function Patcher.rewriteManifest(text, fileExists)
+    -- Most manifests mention none of these names; skip the scan for them.
+    if not (text:find('ox_lib', 1, true) or text:find('@qb-core/', 1, true) or text:find('PolyZone', 1, true)) then
+        return text, false, {}
+    end
+
     local warnings = {}
     local parts = {}
     local changed = false
-    local pathChanged = false
+    local tokens = {}
     local i = 1
     local n = #text
 
@@ -330,10 +533,12 @@ function Patcher.rewriteManifest(text, fileExists)
         end
         local literal = table.concat(buf)
         local inner = literal:sub(2, -2)
-        local newInner, found = Patcher.rewritePath(inner, fileExists)
+        local newInner, found, foundTokens = Patcher.rewritePath(inner, fileExists)
         if newInner ~= inner then
             changed = true
-            pathChanged = true
+            for token in pairs(foundTokens) do
+                tokens[token] = true
+            end
             literal = quote .. newInner .. quote
         end
         for index = 1, #found do
@@ -379,10 +584,12 @@ function Patcher.rewriteManifest(text, fileExists)
                     local stop = j + #close - 1
                     local literal = text:sub(i, stop)
                     local inner = text:sub(start, j - 1)
-                    local newInner, found = Patcher.rewritePath(inner, fileExists)
+                    local newInner, found, foundTokens = Patcher.rewritePath(inner, fileExists)
                     if newInner ~= inner then
                         changed = true
-                        pathChanged = true
+                        for token in pairs(foundTokens) do
+                            tokens[token] = true
+                        end
                         literal = '[' .. eqs .. '[' .. newInner .. close
                     end
                     for index = 1, #found do
@@ -407,15 +614,17 @@ function Patcher.rewriteManifest(text, fileExists)
     for index = 1, #nameWarnings do
         warnings[#warnings + 1] = nameWarnings[index]
     end
-    if (pathChanged or directiveChanged) and not hasMarker(result) then
-        local nl = newlineOf(text)
-        if result ~= '' and not result:match('[\r\n]$') then
-            result = result .. nl
-        end
-        result = result .. Patcher.MARKER .. nl
+    if directiveChanged then
+        tokens.ox = true
     end
+    result = applyMarker(result, tokens, newlineOf(text))
 
     return result, result ~= text, warnings
+end
+
+---The server.cfg line that lets kora_lib edit another resource's manifest.
+function Patcher.grantLine(resource)
+    return ('add_filesystem_permission kora_lib write %s'):format(resource)
 end
 
 function Patcher.shouldSkip(name, ignoreCsv)
@@ -620,6 +829,9 @@ local function blockRealOx(reason)
     return true
 end
 
+local warned = {}
+local warnedGrant = {}
+
 local function patchResource(name)
     if Patcher.shouldSkip(name, ignoreList()) then
         return false
@@ -635,7 +847,11 @@ local function patchResource(name)
         local status, detail, warnings = Patcher.applyFile(paths[index], nil, compatExists)
         if warnings then
             for warning = 1, #warnings do
-                log(('%s: %s'):format(name, warnings[warning]))
+                local line = ('%s: %s'):format(name, warnings[warning])
+                if not warned[line] then
+                    warned[line] = true
+                    log(line)
+                end
             end
         end
         if status == 'patched' then
@@ -643,6 +859,10 @@ local function patchResource(name)
             log(('patched %s (%s)'):format(name, paths[index]))
         elseif status == 'restored' or status == 'error' then
             log(('failed to patch %s: %s'):format(name, detail or status))
+            if not warnedGrant[name] then
+                warnedGrant[name] = true
+                log(('if kora_lib may not write to %s, add to server.cfg: %s'):format(name, Patcher.grantLine(name)))
+            end
             return false, detail or status
         end
     end

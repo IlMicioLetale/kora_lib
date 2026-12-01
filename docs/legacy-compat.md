@@ -81,35 +81,98 @@ exports['screenshot-basic']:requestScreenshotUpload(url, field, options, callbac
 
 The bridge uses kora_lib's on-demand capture path. It captures the FiveM game render target; separate CEF/NUI layers cannot be included. See [Screenshots](./api/screenshot.md) for encodings, size limits, upload behavior, and the security boundary around server filenames.
 
-## Optional named-import resources
+## Manifest imports and the boot patcher
 
-kora_lib itself does not require `ox_lib` or `PolyZone`. Keep both stopped unless
-an installed resource explicitly imports one of their files in its manifest:
+kora_lib itself does not require `ox_lib`, `qb-core` shared files or `PolyZone`.
+Do not start resources with those names for kora_lib's sake. A legacy manifest
+can still import their files:
 
 ```lua
 shared_script '@ox_lib/init.lua'
--- or
+shared_script '@qb-core/shared/locale.lua'
 client_script '@PolyZone/client.lua'
 ```
 
 `provide` cannot satisfy a hard-coded `@resource/file` import: FiveM resolves
-that by the actual resource name. For `@ox_lib/init.lua`, kora_lib's boot
-patcher rewrites the manifest to `@kora_lib/init.lua` and hosts the pinned
-[ox_lib 3.39.0 surface](./migration/ox-lib.md) itself. Do not start a second
-resource named `ox_lib`. `@PolyZone/...` still needs the PolyZone wrapper,
-started after `kora_lib`, and that folder must keep the name `PolyZone`.
-The PolyZone wrapper targets PolyZone 2.6.2 and provides `client.lua`, BoxZone, CircleZone,
-EntityZone, and ComboZone over kora_lib's zone engine. Static shapes use
-`Kora.zones`; EntityZone uses model-local containment so it follows a moving or
-rotating entity without rebuilding grid entries. `destroy()`/`remove()` stops
-any transition or custom-point polling owned by that wrapper. Native kora_lib
-resources should use `Kora.nui` and `Kora.zones` directly; `Kora.ox` is private to
-the ox_lib surface hosted in kora_lib.
+that by the actual resource name. `server/ox_patcher.lua` therefore rewrites
+those includes on disk when kora_lib starts and again on each resource list
+refresh. It runs once per event, starts no thread or timer, and skips
+manifests that mention none of the three names.
+
+| Import | Rewritten to | Behavior |
+| --- | --- | --- |
+| `@ox_lib/init.lua` | `@kora_lib/init.lua` | `lib`, `cache`, `SetInterval`, `ClearInterval` and `exports.ox_lib` from the [ox_lib 3.39.0 surface](./migration/ox-lib.md). |
+| `@ox_lib/<file>` | `@kora_lib/compat/ox_lib/<file>` | Pinned upstream file. |
+| `@qb-core/shared/locale.lua` | `@kora_lib/compat/qb-core/shared/locale.lua` | Defines the qb-core `Locale` class, loaded from kora_core's `shared/locale.lua`. |
+| `@qb-core/shared/main.lua`, `items.lua`, `jobs.lua`, `gangs.lua`, `vehicles.lua`, `weapons.lua`, `locations.lua`, `@qb-core/config.lua` | `@kora_lib/compat/qb-core/...` | Fills `QBShared`/`QBConfig` in the consumer from kora_core's `qb-core` export. If kora_core is not started yet, the table is empty and a warning is printed. |
+| `@PolyZone/client.lua`, `BoxZone.lua`, `CircleZone.lua`, `ComboZone.lua`, `EntityZone.lua` | `@kora_lib/compat/PolyZone/<file>` | PolyZone 2.6.2 API over `Kora.zones`. |
+
+`dependency 'ox_lib'` and `dependency 'PolyZone'` become `dependency 'kora_lib'`.
+`provide 'ox_lib'` in another resource is removed. kora_lib registers
+`exports.PolyZone:TriggerZoneEvent` and the `PolyZone:TriggerZoneEvent` server
+event itself (`compat/PolyZone/relay.lua`). Do not start the standalone
+`PolyZone` wrapper or a resource named `ox_lib` next to it.
+
+Any other `@qb-core/...` or `@PolyZone/...` path, such as
+`@qb-core/shared/functions.lua` or `@PolyZone/server.lua`, has no kora_lib
+equivalent. The patcher leaves it untouched and logs one line per resource and
+path, for example `[kora_lib:ox_patcher] qb-doorlock: no kora_lib equivalent for
+@qb-core/shared/functions.lua; left untouched`. That include still needs the
+real resource, or the manifest needs editing.
+
+### The marker
+
+A patched manifest gets one extra line recording the shims it uses:
+
+```lua
+kora_compat 'ox,qb_locale,qb_shared,polyzone'
+```
+
+| Token | Set by |
+| --- | --- |
+| `ox` | `@ox_lib/...` includes and `ox_lib`/`ox_libs` preload directives |
+| `qb_locale` | `@qb-core/shared/locale.lua` |
+| `qb_shared` | the other mapped `@qb-core/...` includes |
+| `polyzone` | mapped `@PolyZone/...` includes |
+
+A later patch adds tokens to the existing line and never removes one.
+Manifests patched by an earlier kora_lib carry `kora_ox_compat 'yes'`, which
+still means `ox`; that line is left in place. `@kora_lib/init.lua` reads the
+marker once when the resource loads (one `GetResourceMetadata` call per key).
+`ox` loads the ox consumer, and `qb_locale` defines `Locale` when it is not
+already defined. The other tokens load nothing at init: the rewritten includes
+run on their own, and the PolyZone files load `init.lua` themselves if `Kora`
+is missing. A resource without the marker gets no `lib`, `cache` or `Locale`.
+Nothing is built until a patched resource asks for it.
+
+### Writing manifests
+
+The patcher writes `fxmanifest.lua` or `__resource.lua` in place. It keeps a
+one-time `.kora-orig` backup and replaces the file through a `.kora-tmp` file.
+`kora_ox_unpatch <resource|all>` restores the backups from the server console.
+Set the convar `kora_ox_patcher` to `false` to turn patching off, and list
+resource names in `kora_ox_patcher_ignore` to skip them.
+
+If FXServer's sandbox denies the write, the patcher logs the line to add to
+`server.cfg`, for example:
+
+```cfg
+add_filesystem_permission kora_lib write qb-doorlock
+```
+
+Put `ensure kora_lib` above the resources it patches. A resource that already
+started with its old manifest is restarted once after patching.
+
+Native kora_lib resources should use `Kora.nui` and `Kora.zones` directly;
+`Kora.ox` is private to the ox_lib surface hosted in kora_lib. PolyZone
+EntityZone uses model-local containment so it follows a moving or rotating
+entity without rebuilding grid entries, and `destroy()`/`remove()` stops any
+transition or custom-point polling owned by that wrapper.
 
 ### PolyZone bridge coverage
 
-Import wrapper files in the same order as upstream PolyZone. A consumer that
-uses every shape needs this manifest order:
+The patcher keeps the include order of the consumer's manifest. Upstream
+PolyZone order, which a consumer using every shape needs, is:
 
 ```lua
 client_scripts {
@@ -140,36 +203,35 @@ enable general zone rendering. Use the shared-grid `onPlayerInOut(callback)`
 form for static zones; an explicit finite, non-negative `waitInMS` starts a
 per-zone legacy poll and should be reserved for timing compatibility.
 
-For example, add only the wrapper your installed resource needs:
+For example, start kora_lib above the legacy resources and nothing else:
 
 ```cfg
+ensure kora_theme
 ensure kora_lib
-# @ox_lib/... imports are rewritten by kora_lib. Do not ensure ox_lib.
-
-# or, only for @PolyZone/... imports:
-ensure PolyZone
+# @ox_lib/..., @qb-core/shared/... and @PolyZone/... imports are rewritten by kora_lib.
+# Do not ensure ox_lib, the PolyZone wrapper or the qb-core wrapper for those imports.
 ```
 
-Do not ensure PolyZone pre-emptively. Keep the importing resource after that
-wrapper, and remove the wrapper again once the final consumer has migrated to
-the native `Kora` API. Default configurations must use an explicit resource line,
-not a broad `ensure [compat]` group start, because that group can also start
-unrelated resources.
+Remove the legacy resource's compatibility reliance once its final consumer has
+migrated to the native `Kora` API. Default configurations must use explicit
+resource lines, not a broad `ensure [compat]` group start, because that group
+can also start unrelated resources.
 
-### Verify an optional wrapper
+### Verify the shims
 
-Before enabling a wrapper for a legacy resource, run its contract suite from
-the server workspace:
+The patcher, the ox consumer loader, the qb-core forwarders and the PolyZone
+copies are covered by kora_lib's own suite:
 
 ```sh
-bash resources/[compat]/PolyZone/test/run.sh
-(cd resources/[test]/ox_lib && bash test/run.sh)
+bash .workspace/test/run.sh
 ```
 
-The PolyZone suite exercises the wrapper's legacy shape/method behavior. The
-ox_lib suite compares its vendored upstream files and resource exports against
-the declared ox_lib release. These checks validate compatibility coverage; they
-do not make either resource a default dependency.
+`ox_patcher.lua`, `ox_consumer.lua`, `qb_core_shared.lua`, `polyzone_shim.lua`
+and `polyzone_relay.lua` under `.workspace/test/smoke/` exercise the rewrite
+rules, the marker, the forwarders and the PolyZone shape behavior. The ox_lib
+suite compares vendored upstream files and exports against the declared ox_lib
+release. These checks validate compatibility coverage; they do not make any
+of these resources a default dependency.
 
 ## Names that other resources may depend on
 

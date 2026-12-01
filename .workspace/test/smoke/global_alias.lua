@@ -6,6 +6,7 @@ local harness = require('harness')
 
 _G.exports = { kora_lib = {} }
 _G.GetCurrentResourceName = function() return 'consumer' end
+_G.GetResourceMetadata = function() end -- unpatched consumer: no kora_compat marker
 _G.AddEventHandler = function() end
 _G.LoadResourceFile = function(resource, path)
     if resource ~= 'kora_lib' then return nil end

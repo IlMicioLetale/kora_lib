@@ -88,37 +88,35 @@ kora_lib's manifest also declares `kora_theme` as a dependency, so FiveM will re
 
 ## Optional legacy manifest imports
 
-New kora_lib resources need neither a separate `ox_lib` resource nor `PolyZone`.
-Use the public `Kora.nui` and `Kora.zones` APIs directly. `Kora.ox` is the private
-bridge behind the ox_lib surface that kora_lib now hosts. Do not ensure a
-resource named `ox_lib`, and do not ensure `PolyZone` unless a manifest still
-imports `@PolyZone/...`.
+New kora_lib resources need no `ox_lib`, `qb-core` wrapper or `PolyZone`
+resource. Use the public `Kora.nui` and `Kora.zones` APIs directly. `Kora.ox`
+is the private bridge behind the ox_lib surface that kora_lib hosts. Do not
+ensure a resource named `ox_lib` or `PolyZone`.
 
 | Consumer situation | Start |
 | --- | --- |
 | New resource using `Kora.*` | `kora_theme`, then `kora_lib` |
 | Legacy resource with `dependency 'ox_lib'` or `@ox_lib/...` | `kora_theme`, then `kora_lib`. The patcher rewrites those lines. There is no `ox_lib` resource. |
-| Legacy manifest imports `@ox_lib/...` | `kora_theme`, then `kora_lib` before that resource. The patcher rewrites the import. |
-| Legacy manifest imports `@PolyZone/...` | `kora_theme`, `kora_lib`, then the optional resource named `PolyZone` |
+| Legacy resource importing `@qb-core/shared/...` or `@qb-core/config.lua` | `kora_theme`, `kora_lib`, then `kora_core` before that resource. The patcher rewrites the include. |
+| Legacy resource importing `@PolyZone/...` | `kora_theme`, then `kora_lib`. The patcher rewrites the include and the `dependency 'PolyZone'` line. |
 
-`provide` cannot satisfy a hard-coded `@resource/file` import. For `@ox_lib/init.lua`,
-kora_lib rewrites the manifest to `@kora_lib/init.lua` and marks the resource with
-`kora_ox_compat 'yes'`. Put `ensure kora_lib` above other `ensure` lines so the
-rewrite happens before those resources start. A resource that still imports
-`@PolyZone/BoxZone.lua` still needs the PolyZone wrapper, started after `kora_lib`:
+`provide` cannot satisfy a hard-coded `@resource/file` import. kora_lib rewrites
+the manifest on disk and adds `kora_compat '<shims>'`, which records the
+shims that resource uses. Put `ensure kora_lib` above other `ensure` lines so
+the rewrite happens before those resources start.
 
 ```cfg
 ensure kora_theme
 ensure kora_lib
-
-# Only for @PolyZone/... imports:
-# ensure PolyZone
+ensure kora_core
 ```
 
-Keep the PolyZone folder name exactly `PolyZone`. Remove it after the last
-legacy import is migrated. The [legacy compatibility guide](./legacy-compat.md)
-lists the provided surfaces and PolyZone import order. Do not substitute a broad
-`ensure [compat]` group start for that explicit line.
+If `server.cfg` does not let kora_lib write to a resource folder, the patcher
+logs the exact line to add, such as
+`add_filesystem_permission kora_lib write qb-doorlock`. The
+[legacy compatibility guide](./legacy-compat.md) lists each rewritten path, the
+marker tokens and the includes that have no kora_lib equivalent. Do not
+substitute a broad `ensure [compat]` group start for explicit lines.
 
 
 ## Choose the native API

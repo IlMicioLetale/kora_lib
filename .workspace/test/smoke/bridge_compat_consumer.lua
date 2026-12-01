@@ -12,6 +12,7 @@ _G.exports = {
     },
 }
 _G.GetCurrentResourceName = function() return 'consumer' end
+_G.GetResourceMetadata = function() end -- unpatched consumer: no kora_compat marker
 _G.AddEventHandler = function(name, handler) handlers[name] = handler end
 _G.LoadResourceFile = function(resource, path)
     if resource == 'consumer' and path == 'locale_scope.lua' then

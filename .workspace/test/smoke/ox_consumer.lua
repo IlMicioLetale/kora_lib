@@ -5,9 +5,11 @@ package.path = testDir .. '?.lua;' .. package.path
 
 local harness = require('harness')
 
-local function runInit(marker)
+local function runInit(marker, legacy, existingLocale)
     local loaded = {}
+    local metadataReads = {}
     _G.OX_LOADER_RAN = false
+    _G.Locale = existingLocale
     _G.exports = { kora_lib = {} }
     _G.IsDuplicityVersion = function()
         return true
@@ -17,39 +19,80 @@ local function runInit(marker)
         return 'consumer'
     end
     _G.GetResourceMetadata = function(_, key)
-        if key == 'kora_ox_compat' then
+        metadataReads[#metadataReads + 1] = key
+        if key == 'kora_compat' then
             return marker
         end
+        if key == 'kora_ox_compat' then
+            return legacy
+        end
     end
-    _G.LoadResourceFile = function(_, path)
+    _G.LoadResourceFile = function(resource, path)
         loaded[#loaded + 1] = path
         if path == 'compat/ox_lib/init.lua' then
             return 'OX_LOADER_RAN = true\n'
         end
-        error('unexpected LoadResourceFile ' .. tostring(path))
+        if path == 'compat/qb-core/shared/locale.lua' then
+            return 'Locale = { loaded = true }\n'
+        end
+        error('unexpected LoadResourceFile ' .. tostring(resource) .. ':' .. tostring(path))
     end
 
     dofile(repoRoot .. 'init.lua')
-    return loaded, _G.OX_LOADER_RAN == true
+    return loaded, _G.OX_LOADER_RAN == true, metadataReads
 end
 
-harness.test('the ox loader stays unloaded without the marker', function()
-    local loaded, ran = runInit(nil)
+harness.test('no shim loads without a marker, and each key is read once', function()
+    local loaded, ran, reads = runInit(nil, nil)
+    harness.assertEqual(#loaded, 0, 'no file loaded')
+    harness.assertFalse(ran, 'loader did not run')
+    harness.assertEqual(table.concat(reads, ','), 'kora_compat,kora_ox_compat', 'one read per key')
+end)
+
+harness.test('a legacy marker that is not yes loads nothing', function()
+    local loaded, ran = runInit(nil, 'no')
     harness.assertEqual(#loaded, 0, 'no file loaded')
     harness.assertFalse(ran, 'loader did not run')
 end)
 
-harness.test('the ox loader stays unloaded when the marker is not yes', function()
-    local loaded, ran = runInit('no')
-    harness.assertEqual(#loaded, 0, 'no file loaded')
-    harness.assertFalse(ran, 'loader did not run')
-end)
-
-harness.test('the ox loader runs only when the marker is yes', function()
-    local loaded, ran = runInit('yes')
-    harness.assertEqual(loaded[1], 'compat/ox_lib/init.lua', 'loader path')
-    harness.assertEqual(#loaded, 1, 'only the loader')
+harness.test('a legacy kora_ox_compat yes still loads the ox loader only', function()
+    local loaded, ran = runInit(nil, 'yes')
+    harness.assertEqual(table.concat(loaded, ','), 'compat/ox_lib/init.lua', 'loader path')
     harness.assertTrue(ran, 'loader ran')
+end)
+
+harness.test('kora_compat ox loads the ox loader and nothing else', function()
+    local loaded, ran, reads = runInit('ox', nil)
+    harness.assertEqual(table.concat(loaded, ','), 'compat/ox_lib/init.lua')
+    harness.assertTrue(ran, 'loader ran')
+    harness.assertEqual(#reads, 1, 'the legacy key is not read when kora_compat exists')
+end)
+
+harness.test('kora_compat qb_locale defines Locale without the ox loader', function()
+    local loaded, ran = runInit('qb_locale', nil)
+    harness.assertEqual(table.concat(loaded, ','), 'compat/qb-core/shared/locale.lua')
+    harness.assertFalse(ran, 'ox loader did not run')
+    harness.assertTrue(_G.Locale and _G.Locale.loaded, 'Locale defined')
+end)
+
+harness.test('qb_locale does not replace a Locale that already exists', function()
+    local original = { existing = true }
+    local loaded = runInit('qb_locale', nil, original)
+    harness.assertEqual(#loaded, 0, 'locale file not loaded again')
+    harness.assertEqual(_G.Locale, original, 'class untouched')
+end)
+
+harness.test('qb_shared and polyzone tokens load nothing at init', function()
+    local loaded, ran = runInit('qb_shared,polyzone', nil)
+    harness.assertEqual(#loaded, 0, 'no file loaded')
+    harness.assertFalse(ran, 'loader did not run')
+end)
+
+harness.test('a combined marker loads ox and qb_locale', function()
+    local loaded, ran = runInit('ox,qb_locale,polyzone', nil)
+    harness.assertEqual(#loaded, 2, 'two files')
+    harness.assertTrue(ran, 'ox ran')
+    harness.assertTrue(_G.Locale ~= nil, 'Locale defined')
 end)
 
 harness.report('ox consumer')

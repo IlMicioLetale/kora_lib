@@ -18,9 +18,13 @@ shared_script '@ox_lib/init.lua'
 ```
 
 On server start, `server/ox_patcher.lua` rewrites that import to
-`@kora_lib/init.lua` and adds `kora_ox_compat 'yes'`. Only a resource with that
-marker loads the ox consumer. Native resources that import `@kora_lib/init.lua`
-without the marker do not get `lib` or `cache`.
+`@kora_lib/init.lua` and adds `kora_compat 'ox'`. The same patcher also rewrites
+`@qb-core/shared/...` and `@PolyZone/...` includes; see
+[Manifest imports and the boot patcher](../legacy-compat.md). Only a resource
+whose `kora_compat` marker lists `ox` loads the ox consumer. Manifests patched
+by an earlier kora_lib carry `kora_ox_compat 'yes'`, which still counts as
+`ox`. Native resources that import `@kora_lib/init.lua` without the marker do
+not get `lib` or `cache`.
 
 Patched resources keep using `lib`, `cache`, `SetInterval`, `ClearInterval`, and
 `exports.ox_lib` without source changes. Start `kora_lib` before other resources:

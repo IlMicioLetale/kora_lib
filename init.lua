@@ -218,9 +218,22 @@ AddEventHandler('kora_lib:client:localeChanged', function()
     consumerLabels = {}
 end)
 
+-- server/ox_patcher.lua records the shims a patched resource uses in `kora_compat 'ox,qb_locale,...'`.
+-- One metadata read per key, once at load. Resources patched by an older kora_lib carry
+-- `kora_ox_compat 'yes'`, which still means `ox`. Only the listed shims are loaded.
 local consumerName = GetCurrentResourceName()
-if GetResourceMetadata(consumerName, 'kora_ox_compat', 0) == 'yes' then
-    compileKoraFile('compat/ox_lib/init.lua')()
+local shims = GetResourceMetadata(consumerName, 'kora_compat', 0)
+if shims then
+    local wanted = {}
+    for token in shims:gmatch('[^,%s]+') do wanted[token] = true end
+    shims = wanted
+elseif GetResourceMetadata(consumerName, 'kora_ox_compat', 0) == 'yes' then
+    shims = { ox = true }
+end
+
+if shims then
+    if shims.ox then compileKoraFile('compat/ox_lib/init.lua')() end
+    if shims.qb_locale and rawget(_G, 'Locale') == nil then compileKoraFile('compat/qb-core/shared/locale.lua')() end
 end
 
 AddEventHandler(isServer and 'kora_lib:server:updated' or 'kora_lib:client:updated', function()
