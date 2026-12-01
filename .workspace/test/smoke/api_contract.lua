@@ -48,7 +48,7 @@ local function guideDirectories(root)
 end
 
 local types = readFile(repoRoot .. 'types.lua')
-local referenceIndex = readFile(repoRoot .. 'docs/reference.md')
+local referenceIndex = readFile(repoRoot .. '.workspace/docs/reference.md')
 local moduleClasses = {}
 local classFields = {}
 local currentClass

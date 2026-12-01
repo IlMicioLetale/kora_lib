@@ -41,14 +41,14 @@ shared_script '@kora_lib/init.lua'
 
 ## Documentation
 
-The documentation source lives in `docs/` (start at `docs/index.md`):
+The documentation source lives in `.workspace/docs/` (start at `.workspace/docs/index.md`):
 
-- [Installation](docs/installation.md)
-- [Using the API](docs/using-the-api.md)
-- [API reference](docs/reference.md)
-- [Performance and lifecycle](docs/performance.md)
-- [Legacy compatibility](docs/legacy-compat.md)
-- [ox_lib migration](docs/migration/ox-lib.md)
+- [Installation](.workspace/docs/installation.md)
+- [Using the API](.workspace/docs/using-the-api.md)
+- [API reference](.workspace/docs/reference.md)
+- [Performance and lifecycle](.workspace/docs/performance.md)
+- [Legacy compatibility](.workspace/docs/legacy-compat.md)
+- [ox_lib migration](.workspace/docs/migration/ox-lib.md)
 
 Module guides live beside their implementations and are checked against the public API by the test suite.
 
@@ -58,7 +58,7 @@ Use [Kora.logging](modules/logging/docs.md) for server/client diagnostics, optio
 
 ## Compatibility
 
-kora_lib `provide`s `qb-menu`, `qb-input`, `progressbar`, `qb-radialmenu`, `qb-minigames`, `screenshot-basic` and `ox_lib`, and registers their public exports, so scripts written for those resources run unchanged. When kora_lib starts, it rewrites manifest imports of `@ox_lib/...`, `@qb-core/shared/...` (locale, main, items, jobs, gangs, vehicles, weapons, locations) and `@PolyZone/...` to kora_lib-hosted copies, and records them in a `kora_compat` marker. Do not also start a resource named `ox_lib`, or the standalone PolyZone and qb-core wrappers. See [Legacy compatibility](docs/legacy-compat.md).
+kora_lib `provide`s `qb-menu`, `qb-input`, `progressbar`, `qb-radialmenu`, `qb-minigames`, `screenshot-basic` and `ox_lib`, and registers their public exports, so scripts written for those resources run unchanged. When kora_lib starts, it rewrites manifest imports of `@ox_lib/...`, `@qb-core/shared/...` (locale, main, items, jobs, gangs, vehicles, weapons, locations) and `@PolyZone/...` to kora_lib-hosted copies, and records them in a `kora_compat` marker. Do not also start a resource named `ox_lib`, or the standalone PolyZone and qb-core wrappers. See [Legacy compatibility](.workspace/docs/legacy-compat.md).
 
 ## Development
 
