@@ -115,7 +115,7 @@ different update cadence, handler ordering/isolation, and write semantics.
 
 ## 2. Resource exports (P0)
 
-The ox_lib resource must expose these exact direct names. Realm matters.
+The ox_lib surface hosted by kora_lib must expose these exact direct names. Realm matters.
 
 Shared:
 
@@ -207,7 +207,7 @@ without an ox-protocol adapter.
 
 ## 5. UI exports and schemas (P0/P1)
 
-All UI calls are singleton/registry state in the ox_lib resource. Exact NUI
+All UI calls are singleton/registry state in the ox_lib surface hosted by kora_lib. Exact NUI
 message names and focus transitions are observable and require ox-compatible
 web assets or a complete kora_lib renderer adapter.
 
