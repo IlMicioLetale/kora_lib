@@ -43,7 +43,7 @@ Round expiry is scheduled against one exact browser deadline. Whole-second count
 Unlike every other type, `keys` never fails -- `success` is always `true` (unless cancelled). It mirrors upstream `KeyMinigame`, which has no pass/fail concept of its own; the result's `faults` field (how many prompts were missed or mistimed) is what the calling script checks, e.g. `if result.faults > 3 then ... end`.
 
 ## Cancelling
-Every minigame's dialog closes on Escape or a backdrop click, same as `Kora.nui.openMenu`/`openInputDialog`. Cancelling ends the round immediately -- it does **not** consume an attempt, and the server session is freed right away (not left to its `sessionTTL`), so the player can start a fresh `Kora.minigames.play()` call right after cancelling instead of hitting "already in progress" until the old session would have expired. A round that instead simply runs out of `timeLimit` still auto-submits and counts as a normal failed attempt, exactly as before.
+Every minigame's dialog closes on Escape or a backdrop click, same as `Kora.nui.openMenu`/`openInputDialog`. Cancelling ends the round immediately -- it does **not** consume an attempt, and the server session is freed right away (not left to its `sessionTTL`), so the player can start a fresh `Kora.minigames.play()` call right after cancelling instead of hitting "already in progress" until the old session would have expired. A round that instead runs out of `timeLimit` still auto-submits and counts as a normal failed attempt, exactly as before.
 
 #### Example
 ```lua
