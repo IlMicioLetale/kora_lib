@@ -4,6 +4,8 @@
 This repository is a lightweight Lua library for FiveM-style export registration. The public API is built around a global `Kora` table that is populated by modules and exposed via the `exports` system.
 
 ## File layout
+- `client/fft_hooks.lua` is the optional FFT test hook (client). Convention for Kora resources: `client/fft_hooks.lua` and `server/fft_hooks_server.lua`.
+- `.workspace/patchnotes.md` and `.workspace/CHANGELOG.md` hold release notes; resources keep their version check in `server/kora_versioncheck.lua`.
 - `init.lua` initializes the dynamic `Kora` namespace proxy.
 - `build/initiate.lua` creates the base `Kora` table.
 - `build/finalise.lua` exports each top-level `Kora` function/table to the resource environment.
